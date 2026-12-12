@@ -1,4 +1,4 @@
-{
+﻿{
   "type": "minecraft:crafting_shaped",
   "pattern": [
     "GCG",
@@ -16,3 +16,4 @@
     "count": 1
   }
 }
+

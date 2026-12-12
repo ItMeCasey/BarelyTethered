@@ -1,0 +1,19 @@
+﻿{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "GEG",
+    "APA",
+    "GEG"
+  ],
+  "key": {
+    "G": { "item": "minecraft:gold_ingot" },
+    "E": { "item": "minecraft:ender_pearl" },
+    "A": { "item": "minecraft:amethyst_shard" },
+    "P": { "item": "minecraft:paper" }
+  },
+  "result": {
+    "id": "barelytethered:chunk_loader_upgrade",
+    "count": 1
+  }
+}
+
