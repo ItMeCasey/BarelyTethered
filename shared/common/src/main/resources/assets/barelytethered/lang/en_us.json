@@ -1,0 +1,16 @@
+{
+  "itemGroup.barelytethered": "Barely Tethered",
+  "item.barelytethered.tether_frame": "Tether Frame",
+  "item.barelytethered.tether_card": "Tethering Card",
+  "item.barelytethered.dimensional_upgrade": "Dimensional Tether Upgrade",
+  "item.barelytethered.speed_upgrade": "Speed Tether Upgrade",
+  "item.barelytethered.filter_upgrade": "Filter Tether Upgrade",
+  "item.barelytethered.chunk_loader_upgrade": "Chunk-Loader Tether Upgrade",
+  "message.barelytethered.tether_attached": "Tether Frame attached to network: %s",
+  "message.barelytethered.tether_removed": "Tether Frame detached",
+  "message.barelytethered.already_tethered": "Block already has a Tether Frame (use Tethering Card to configure, or Shift+Right-Click with Frame to detach)",
+  "message.barelytethered.no_access": "You do not have access to this Tether Network",
+  "message.barelytethered.upgrade_already_installed": "That upgrade is already installed on this Tether Frame",
+  "message.barelytethered.upgrade_installed": "Installed %s",
+  "message.barelytethered.need_tether_frame": "Carry a Tether Frame in your inventory to attach via Shift+Right-Click"
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "RGR",
+    "QPQ",
+    "RGR"
+  ],
+  "key": {
+    "R": { "item": "minecraft:redstone" },
+    "G": { "item": "minecraft:glowstone_dust" },
+    "Q": { "item": "minecraft:quartz" },
+    "P": { "item": "minecraft:paper" }
+  },
+  "result": {
+    "id": "barelytethered:speed_upgrade",
+    "count": 1
+  }
+}

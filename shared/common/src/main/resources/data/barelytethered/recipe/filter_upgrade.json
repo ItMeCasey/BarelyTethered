@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "IHI",
+    "QPU",
+    "IHI"
+  ],
+  "key": {
+    "I": { "item": "minecraft:iron_bars" },
+    "H": { "item": "minecraft:hopper" },
+    "Q": { "item": "minecraft:quartz" },
+    "P": { "item": "minecraft:paper" },
+    "U": { "item": "minecraft:lapis_lazuli" }
+  },
+  "result": {
+    "id": "barelytethered:filter_upgrade",
+    "count": 1
+  }
+}

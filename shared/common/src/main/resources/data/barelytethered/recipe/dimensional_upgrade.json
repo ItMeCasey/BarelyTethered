@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "OEO",
+    "EPE",
+    "OEO"
+  ],
+  "key": {
+    "O": { "item": "minecraft:obsidian" },
+    "E": { "item": "minecraft:ender_eye" },
+    "P": { "item": "minecraft:paper" }
+  },
+  "result": {
+    "id": "barelytethered:dimensional_upgrade",
+    "count": 1
+  }
+}

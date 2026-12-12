@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #070a12; font-family: 'Segoe UI', system-ui, sans-serif; color: #f8fafc; }
+  .banner {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    padding: 0 72px;
+    background: radial-gradient(circle at 80% 35%, rgba(56, 189, 248, 0.22), transparent 55%),
+                radial-gradient(circle at 20% 80%, rgba(167, 139, 250, 0.20), transparent 50%),
+                linear-gradient(135deg, #0b101d 0%, #111827 55%, #0f172a 100%);
+    border-bottom: 3px solid #38bdf8;
+  }
+  .grid {
+    position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(56, 189, 248, 0.06) 1px, transparent 1px);
+    background-size: 36px 36px;
+  }
+  #cf { width: 1200px; height: 400px; }
+  #gh { width: 1280px; height: 640px; padding: 0 96px; }
+  .icon-box {
+    position: relative; z-index: 2;
+    width: 192px; height: 192px;
+    border-radius: 28px;
+    border: 3px solid #38bdf8;
+    box-shadow: 0 0 42px rgba(56, 189, 248, 0.35);
+    image-rendering: pixelated;
+    flex-shrink: 0;
+  }
+  #gh .icon-box { width: 240px; height: 240px; }
+  .text { position: relative; z-index: 2; margin-left: 52px; }
+  .badge {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #7dd3fc;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  h1 { font-size: 64px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; }
+  #gh h1 { font-size: 76px; }
+  .accent { color: #38bdf8; }
+  p { margin-top: 16px; font-size: 22px; color: #cbd5e1; max-width: 720px; line-height: 1.4; }
+  .pills { display: flex; gap: 12px; margin-top: 22px; flex-wrap: wrap; }
+  .pill {
+    padding: 8px 16px; border-radius: 10px;
+    background: rgba(30, 41, 59, 0.85);
+    border: 1px solid #334155;
+    font-size: 16px; font-weight: 600; color: #e2e8f0;
+  }
+</style>
+</head>
+<body>
+  <div id="cf" class="banner">
+    <div class="grid"></div>
+    <img class="icon-box" src="../icon_512.png" alt="Barely Tethered">
+    <div class="text">
+      <div class="badge">Minecraft 1.21.1 – 26.4 · Fabric · Forge · NeoForge</div>
+      <h1>Barely <span class="accent">Tethered</span></h1>
+      <p>Non-invasive overlay frames that tether blocks across worlds &amp; dimensions for Items, Fluids, Power, and Redstone.</p>
+      <div class="pills">
+        <span class="pill">Overlay Frames</span>
+        <span class="pill">Named Networks</span>
+        <span class="pill">4 Upgrades</span>
+        <span class="pill">Cross-Dimension</span>
+      </div>
+    </div>
+  </div>
+  <div id="gh" class="banner">
+    <div class="grid"></div>
+    <img class="icon-box" src="../icon_512.png" alt="Barely Tethered">
+    <div class="text">
+      <div class="badge">Open Source · Native Loader Configs</div>
+      <h1>Barely <span class="accent">Tethered</span></h1>
+      <p>Attach a Tether Frame overlay without replacing any machine block. Configure Items, Fluids, FE Power &amp; Redstone with a Tethering Card.</p>
+      <div class="pills">
+        <span class="pill">Fabric</span>
+        <span class="pill">NeoForge</span>
+        <span class="pill">Forge</span>
+        <span class="pill">1.21.1 – 26.4</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

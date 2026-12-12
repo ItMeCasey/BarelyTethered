@@ -1,0 +1,61 @@
+name: Crash Report
+description: The game crashed or won't start, and Tech Lights may be involved.
+title: "[Crash] "
+labels: ["crash"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Sorry about the crash. Please upload the crash report from your `crash-reports` folder to https://mclo.gs or a GitHub gist and paste the link below.
+  - type: input
+    id: crash
+    attributes:
+      label: Crash report link
+      placeholder: https://mclo.gs/...
+    validations:
+      required: true
+  - type: textarea
+    id: when
+    attributes:
+      label: When does it crash?
+      placeholder: On startup / when placing a light / when opening Strip Remote or Beacon GUI / when toggling a switch
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Tech Lights version
+      placeholder: "e.g. 2026.12.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: minecraft
+    attributes:
+      label: Minecraft version
+      options:
+        - "26.4"
+        - "26.3"
+        - "26.2"
+        - "26.1.2"
+        - "1.21.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: loader
+    attributes:
+      label: Loader
+      options:
+        - Fabric
+        - Forge
+        - NeoForge
+    validations:
+      required: true
+  - type: dropdown
+    id: side
+    attributes:
+      label: Which side crashed?
+      options:
+        - The game (client)
+        - Dedicated server
+    validations:
+      required: true

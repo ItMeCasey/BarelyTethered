@@ -1,0 +1,1 @@
+package mezz.jei.api; import mezz.jei.api.registration.IGuiHandlerRegistration; public interface IModPlugin { Object getPluginUid(); default void registerGuiHandlers(IGuiHandlerRegistration registration) {} }

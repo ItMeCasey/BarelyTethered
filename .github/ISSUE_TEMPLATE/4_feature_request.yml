@@ -1,0 +1,39 @@
+name: Feature Request
+description: Suggest a new light style, effect, or control for Tech Lights.
+title: "[Idea] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like?
+      placeholder: Add a corner-mounted floodlight or new LED Light Bar animation effect.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why would it help?
+      description: Describe your use case or build style.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: What part of Tech Lights is it about?
+      options:
+        - Light styles & models
+        - LED Light Bars & Strip Remote
+        - Wireless Switches & Screwdriver
+        - Hazard Beacons
+        - Shaders & Built-In Colored Lighting
+        - In-game Guide Book
+        - Config (config/techlights.json)
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: mockup
+    attributes:
+      label: Sketch or example
+      description: A mockup, screenshot, or short description of how it would look.

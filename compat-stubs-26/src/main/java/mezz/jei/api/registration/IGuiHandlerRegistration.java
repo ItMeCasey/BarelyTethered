@@ -1,0 +1,1 @@
+﻿package mezz.jei.api.registration; import mezz.jei.api.gui.handlers.IGhostIngredientHandler; public interface IGuiHandlerRegistration { <T> void addGhostIngredientHandler(Class<T> guiClass, IGhostIngredientHandler<T> handler); }

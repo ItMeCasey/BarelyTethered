@@ -1,0 +1,6 @@
+﻿{
+  "model": {
+    "type": "minecraft:model",
+    "model": "barelytethered:item/chunk_loader_upgrade"
+  }
+}

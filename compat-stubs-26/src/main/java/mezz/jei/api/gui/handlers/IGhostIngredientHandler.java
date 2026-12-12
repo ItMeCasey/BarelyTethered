@@ -1,0 +1,1 @@
+﻿package mezz.jei.api.gui.handlers; import mezz.jei.api.ingredients.ITypedIngredient; import java.util.List; public interface IGhostIngredientHandler<T> { <I> List<Target<I>> getTargetsTyped(T gui, ITypedIngredient<I> ingredient, boolean doStart); void onComplete(); interface Target<I> { Object getArea(); void accept(I ingredient); } }

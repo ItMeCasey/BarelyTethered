@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "barelytethered",
+  "version": "${version}",
+  "name": "Barely Tethered",
+  "description": "Tether blocks remotely across the same world or dimensions with overlay frames, named networks, items, fluids, power, redstone, and upgrades.",
+  "authors": [
+    "ItMeCasey"
+  ],
+  "contact": {
+    "homepage": "https://itmecasey.com/wiki/barelytethered/",
+    "sources": "https://github.com/ItMeCasey/BarelyTethered",
+    "issues": "https://github.com/ItMeCasey/BarelyTethered/issues"
+  },
+  "license": "MIT",
+  "icon": "assets/barelytethered/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.barelytethered.fabric.BarelyTetheredFabric"
+    ],
+    "client": [
+      "com.barelytethered.fabric.BarelyTetheredFabricClient"
+    ],
+    "jei": [
+      "com.barelytethered.compat.BarelyTetheredJeiPlugin"
+    ],
+    "emi": [
+      "com.barelytethered.compat.BarelyTetheredEmiPlugin"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": ">=1.21.1",
+    "fabric-api": "*"
+  }
+}

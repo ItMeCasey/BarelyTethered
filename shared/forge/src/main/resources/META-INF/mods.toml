@@ -1,0 +1,18 @@
+modLoader="javafml"
+loaderVersion="[43,)"
+license="MIT"
+
+[[mods]]
+modId="barelytethered"
+version="${version}"
+displayName="Barely Tethered"
+displayURL="https://itmecasey.com/wiki/barelytethered/"
+authors="ItMeCasey"
+description='''Tether blocks remotely across the same world or dimensions with overlay frames, named networks, items, fluids, power, redstone, and upgrades.'''
+
+[[dependencies.barelytethered]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.21.1,)"
+    ordering="NONE"
+    side="BOTH"

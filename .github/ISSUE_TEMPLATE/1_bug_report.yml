@@ -1,0 +1,38 @@
+name: Bug Report
+description: Report unexpected behavior in Tech Lights
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: dropdown
+    id: loader
+    attributes:
+      label: Mod Loader
+      options: [Fabric, NeoForge, Forge]
+    validations:
+      required: true
+  - type: dropdown
+    id: mc_version
+    attributes:
+      label: Minecraft Version
+      options:
+        - "26.4"
+        - "26.3"
+        - "26.2"
+        - "26.1.2"
+        - "1.21.1"
+    validations:
+      required: true
+  - type: input
+    id: mod_version
+    attributes:
+      label: Tech Lights Version
+      placeholder: "e.g. 2026.12.1"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the issue and steps to reproduce. Include any shader pack name if shaders are enabled.
+    validations:
+      required: true

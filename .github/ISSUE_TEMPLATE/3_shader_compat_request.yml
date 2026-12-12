@@ -1,0 +1,38 @@
+name: Shader / Mod Compatibility Request
+description: Request colored lighting or shader pack compatibility for Tech Lights.
+title: "[Compat] "
+labels: ["compatibility"]
+body:
+  - type: input
+    id: mod_or_shader
+    attributes:
+      label: Shader Pack or Mod Name
+      placeholder: "e.g. Complementary Unbound + Euphoria Patches, Solas Shaders, Iris"
+    validations:
+      required: true
+  - type: dropdown
+    id: loader
+    attributes:
+      label: Mod Loader
+      options: [Fabric, NeoForge, Forge]
+    validations:
+      required: true
+  - type: dropdown
+    id: minecraft
+    attributes:
+      label: Minecraft version
+      options:
+        - "26.4"
+        - "26.3"
+        - "26.2"
+        - "26.1.2"
+        - "1.21.1"
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What happens currently?
+      description: Describe how Tech Lights fixtures or colored emissions appear with this shader/mod.
+    validations:
+      required: true
