@@ -1,5 +1,6 @@
 package com.barelytethered.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.barelytethered.core.TetherFace;
 import com.barelytethered.core.TetherMode;
 import com.barelytethered.core.TetherNode;
@@ -201,7 +202,7 @@ public abstract class AbstractV26TetherSettingsScreen extends AbstractContainerS
         ItemStack carried = mc.player != null && mc.player.containerMenu != null
                 ? mc.player.containerMenu.getCarried() : ItemStack.EMPTY;
         if (carried.isEmpty() && mc.player != null) carried = mc.player.getOffhandItem();
-        if (logic.handleGhostSlotClick(event.x(), event.y(), event.button(), this.width, this.height, carried)) {
+        if (logic.handleGhostSlotClick(event.x(), event.y(), uiButton(event.button()), this.width, this.height, carried)) {
             if (filterBox != null) filterBox.setValue(logic.filterText);
             return true;
         }
@@ -221,5 +222,20 @@ public abstract class AbstractV26TetherSettingsScreen extends AbstractContainerS
         public DummyMenu() { super(null, 0); }
         @Override public ItemStack quickMoveStack(Player player, int index) { return ItemStack.EMPTY; }
         @Override public boolean stillValid(Player player) { return true; }
+    }
+
+    /**
+     * The game's mouse button as the shared screens number it (0 left, 1 right, 2 middle). 26.3 numbers them 1, 3, 2.
+     * Looked up by name at run time: InputConstants.MOUSE_BUTTON_* would be copied into the class at compile time,
+     * and the combined jar runs this class on versions other than the one it was compiled for.
+     */
+    private static int uiButton(int button) {
+        if (button == InputConstants.getKey("key.mouse.left").getValue()) {
+            return 0;
+        }
+        if (button == InputConstants.getKey("key.mouse.right").getValue()) {
+            return 1;
+        }
+        return button == InputConstants.getKey("key.mouse.middle").getValue() ? 2 : button;
     }
 }
