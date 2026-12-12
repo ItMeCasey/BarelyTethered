@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 env:
-  CURSEFORGE_PROJECT: 'PENDING_CURSEFORGE_PROJECT_ID'
+  CURSEFORGE_PROJECT: '1869992'
 
 jobs:
   release:

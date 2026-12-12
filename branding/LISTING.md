@@ -1,6 +1,6 @@
 # Barely Tethered — CurseForge Project Listing Kit
 
-- **Project ID**: `PENDING_CURSEFORGE_PROJECT_ID`
+- **Project ID**: `1869992`
 - **Name**: Barely Tethered
 - **Slug**: `barely-tethered`
 - **Logo**: `branding/icon/icon_512.png`
