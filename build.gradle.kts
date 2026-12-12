@@ -41,6 +41,9 @@ subprojects {
     }
 
     if (project.path.startsWith(":versions:")) {
+        configurations.configureEach {
+            exclude(group = "org.lwjgl", module = "lwjgl-bom")
+        }
         dependencies {
             add("compileOnly", project(":compat-stubs-121"))
         }
