@@ -52,23 +52,6 @@ subprojects {
 
 val modVersionStr = property("mod_version") as String
 
-val combinedFabricModJson = tasks.register("combinedFabricModJson") {
-    val source = file("shared/fabric/src/main/resources/fabric.mod.json")
-    val output = layout.buildDirectory.file("combined-fabric/fabric.mod.json")
-    val nested = listOf("energy_version_1_21", "energy_version_26").map { "META-INF/jars/energy-${rootProject.property(it)}.jar" }
-    val version = modVersionStr
-    inputs.file(source)
-    inputs.property("nested", nested)
-    inputs.property("version", version)
-    outputs.file(output)
-    doLast {
-        @Suppress("UNCHECKED_CAST")
-        val json = groovy.json.JsonSlurper().parseText(source.readText().replace("\${version}", version)) as MutableMap<String, Any>
-        json["jars"] = nested.map { mapOf("file" to it) }
-        output.get().asFile.writeText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(json)))
-    }
-}
-
 tasks.register<Jar>("buildCombinedFabricJar") {
     group = "build"
     description = "Builds a single combined Fabric JAR for Minecraft 1.21.1 - 26.4."
@@ -76,24 +59,8 @@ tasks.register<Jar>("buildCombinedFabricJar") {
     archiveVersion.set(modVersionStr)
     destinationDirectory.set(layout.buildDirectory.dir("libs"))
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-
-    dependsOn(
-        ":core:jar",
-        ":versions:fabric-1_21_1:remapJar",
-        ":versions:fabric-26_1_2:jar",
-        ":versions:fabric-26_2:jar",
-        ":versions:fabric-26_3:jar",
-        ":versions:fabric-26_4:jar"
-    )
-
-    from(combinedFabricModJson)
-    from(zipTree(project(":core").tasks.named<Jar>("jar").flatMap { it.archiveFile }))
-    from(zipTree(project(":versions:fabric-1_21_1").tasks.named("remapJar").map { (it as org.gradle.jvm.tasks.Jar).archiveFile.get() }))
-    from(zipTree(project(":versions:fabric-26_1_2").tasks.named<Jar>("jar").flatMap { it.archiveFile }))
-    from(zipTree(project(":versions:fabric-26_2").tasks.named<Jar>("jar").flatMap { it.archiveFile }))
-    from(zipTree(project(":versions:fabric-26_3").tasks.named<Jar>("jar").flatMap { it.archiveFile }))
-    from(zipTree(project(":versions:fabric-26_4").tasks.named<Jar>("jar").flatMap { it.archiveFile }))
 }
+apply(from = "gradle/fabric-universal.gradle")
 
 tasks.register<Jar>("buildCombinedNeoForgeJar") {
     group = "build"

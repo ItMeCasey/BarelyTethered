@@ -1,0 +1,79 @@
+// The combined Fabric jar holds one complete jar per Minecraft version (jar-in-jar), and Fabric Loader loads the one
+// that fits the game. Merging the classes instead breaks 26.x: the shared ones would be the remapped 1.21.1 build.
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
+def modVersion = property('mod_version') as String
+def template = file('shared/fabric/src/main/resources/fabric.mod.json')
+def modId = new JsonSlurper().parse(template, 'UTF-8').id as String
+def combined = tasks.named('buildCombinedFabricJar', Jar)
+def builds = subprojects.findAll { it.path.startsWith(':versions:fabric-') }.sort { it.name }
+evaluationDependsOn(':core')
+def coreJar = project(':core').tasks.named('jar')
+
+def nested = builds.collect { build ->
+    evaluationDependsOn(build.path)
+    def mc = build.name.substring('fabric-'.length()).replace('_', '.')
+    def parts = mc.tokenize('.')
+    def range = mc.startsWith('1.') ? mc : ">=${parts[0]}.${parts[1]}- <${parts[0]}.${(parts[1] as int) + 1}-"
+    def versionJar = build.tasks.findByName('remapJar') != null ? build.tasks.named('remapJar') : build.tasks.named('jar')
+
+    def modJson = tasks.register("universalModJson_${build.name}") {
+        dependsOn versionJar
+        def input = versionJar.flatMap { it.archiveFile }
+        def output = layout.buildDirectory.file("universal/${build.name}/fabric.mod.json")
+        inputs.file input
+        inputs.property 'range', range
+        inputs.property 'version', modVersion
+        outputs.file output
+        doLast {
+            def zip = new java.util.zip.ZipFile(input.get().asFile)
+            def json = new JsonSlurper().parseText(zip.getInputStream(zip.getEntry('fabric.mod.json')).getText('UTF-8'))
+            zip.close()
+            json.version = "${modVersion}+mc${mc}".toString()
+            json.depends = (json.depends ?: [:]) + [minecraft: range.toString()]
+            output.get().asFile.setText(JsonOutput.prettyPrint(JsonOutput.toJson(json)), 'UTF-8')
+        }
+    }
+
+    tasks.register("universalJar_${build.name}", Jar) {
+        archiveFileName = "${modId}-mc${mc}-${modVersion}.jar".toString()
+        destinationDirectory = layout.buildDirectory.dir('universal')
+        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+        dependsOn versionJar, coreJar
+        // First, so it wins over the copy inside the version jar.
+        from modJson
+        from { zipTree(versionJar.get().archiveFile) }
+        from { zipTree(coreJar.get().archiveFile) }
+    }
+}
+
+def outerModJson = tasks.register('universalModJson') {
+    def output = layout.buildDirectory.file('universal/outer/fabric.mod.json')
+    def names = builds.collect { "${modId}-mc${it.name.substring('fabric-'.length()).replace('_', '.')}-${modVersion}.jar".toString() }
+    inputs.file template
+    inputs.property 'nested', names
+    inputs.property 'version', modVersion
+    outputs.file output
+    doLast {
+        def source = new JsonSlurper().parse(template, 'UTF-8')
+        def json = [schemaVersion: 1, id: "${modId}_universal".toString(), version: modVersion]
+        ['name', 'description', 'authors', 'contact', 'license', 'icon'].each { if (source[it] != null) json[it] = source[it] }
+        json.environment = '*'
+        // Without a jar for this Minecraft version the game reports the missing dependency.
+        json.depends = [(modId): '*']
+        json.jars = names.collect { [file: "META-INF/jars/${it}".toString()] }
+        json.custom = [modmenu: [badges: ['library']]]
+        output.get().asFile.setText(JsonOutput.prettyPrint(JsonOutput.toJson(json)), 'UTF-8')
+    }
+}
+
+combined.configure {
+    from outerModJson
+    nested.each { jar -> from(jar) { into 'META-INF/jars' } }
+    def icon = new JsonSlurper().parse(template, 'UTF-8').icon
+    if (icon instanceof String) {
+        dependsOn nested.last()
+        from({ zipTree(nested.last().get().archiveFile) }) { include icon }
+    }
+}
