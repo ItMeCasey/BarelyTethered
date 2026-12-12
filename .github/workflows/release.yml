@@ -30,15 +30,15 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Run core tests & build combined loader JARs
+      - name: Run core tests & build release JARs
         run: |
           chmod +x gradlew
-          ./gradlew :core:test buildCombinedJars --console=plain
+          ./gradlew :core:test buildReleaseJars --console=plain
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: build/libs/BarelyTethered-*.jar
+          files: build/release/*.jar
           generate_release_notes: true
 
       - name: Upload to CurseForge
@@ -46,54 +46,4 @@ jobs:
         env:
           CF_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
         run: |
-          python3 - <<'EOF'
-          import glob, json, os, subprocess, sys, urllib.request
-
-          project_id = os.environ["CURSEFORGE_PROJECT"]
-          token = os.environ.get("CF_TOKEN", "")
-          if not token:
-              print("CURSEFORGE_TOKEN not set; skipping CurseForge upload.")
-              sys.exit(0)
-          req = urllib.request.Request(
-              "https://minecraft.curseforge.com/api/game/versions",
-              headers={"X-Api-Token": token},
-          )
-          versions = json.loads(urllib.request.urlopen(req).read().decode())
-          mc_by_name = {
-              v["name"]: v["id"] for v in versions
-              if v.get("gameVersionTypeID") not in (1, 2, 615, 68441, 75208)
-          }
-          java_by_name = {v["name"]: v["id"] for v in versions if v.get("gameVersionTypeID") == 2}
-          loader_by_name = {v["name"]: v["id"] for v in versions if v.get("gameVersionTypeID") == 68441}
-          env_by_name = {v["name"]: v["id"] for v in versions if v.get("gameVersionTypeID") == 75208}
-
-          mc_ids = [mc_by_name[n] for n in ("1.21.1", "26.1.2", "26.2", "26.3", "26.4") if n in mc_by_name]
-          java_ids = [java_by_name[n] for n in ("Java 21", "Java 25") if n in java_by_name]
-          envs = [env_by_name[n] for n in ("Client", "Server") if n in env_by_name]
-          loader_map = {
-              "fabric": loader_by_name.get("Fabric"),
-              "neoforge": loader_by_name.get("NeoForge"),
-              "forge": loader_by_name.get("Forge"),
-          }
-
-          for jar in sorted(glob.glob("build/libs/BarelyTethered-*.jar")):
-              if jar.endswith("-sources.jar"):
-                  continue
-              loader_name = next((k for k in loader_map if f"-{k}-" in jar.lower()), None)
-              if not loader_name or not loader_map[loader_name]:
-                  continue
-              gvs = [loader_map[loader_name]] + mc_ids + java_ids + envs
-              meta = json.dumps({
-                  "changelog": "See GitHub Release for full changelog.",
-                  "changelogType": "markdown",
-                  "releaseType": "release",
-                  "gameVersions": gvs,
-              })
-              subprocess.run([
-                  "curl", "-fsSL", "-X", "POST",
-                  f"https://minecraft.curseforge.com/api/projects/{project_id}/upload-file",
-                  "-H", f"X-Api-Token: {token}",
-                  "-F", f"metadata={meta}",
-                  "-F", f"file=@{jar}",
-              ], check=True)
-          EOF
+          python3 scripts/publish_curseforge.py build/release

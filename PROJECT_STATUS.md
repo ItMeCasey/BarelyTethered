@@ -12,4 +12,4 @@ Spend: none
 - [~] 2026.12.3: filter ghost slot clicks on 26.3 and 26.4; compiled, not tried in a client, not released (w:1)
 
 ## Fabric packaging
-- [~] Combined Fabric jar holds one build per Minecraft version; loads to the title screen on 26.1.2 and 26.2, not released (w:3)
+- [x] One release jar per loader and Minecraft version; loads to the title screen on every build, not released (w:3)

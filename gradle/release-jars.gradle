@@ -1,0 +1,89 @@
+// One release jar per loader and Minecraft version, in build/release. Jars are never merged across versions: the
+// classes differ, and a merged jar keeps only one copy of each.
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+import java.util.zip.ZipEntry
+import java.util.zip.ZipFile
+import java.util.zip.ZipOutputStream
+
+def modVersion = property('mod_version') as String
+def releaseName = ext.releaseName as String
+evaluationDependsOn(':core')
+def coreJar = project(':core').tasks.named('jar')
+
+// Forge skips a mod's assets and data without a pack.mcmeta. Resource and data pack formats per Minecraft version.
+def packFormats = ['1.19.2': [9, 10], '1.19.4': [13, 12], '1.20.1': [15, 15], '1.21.1': [34, 48],
+                   '26.1.2': [84, 101], '26.2': [88, 107], '26.3': [97, 121], '26.4': [104, 129]]
+
+def all = tasks.register('buildReleaseJars') {
+    group = 'build'
+    description = 'Builds one jar per loader and Minecraft version into build/release.'
+}
+
+subprojects.findAll { it.path.startsWith(':versions:') }.sort { it.name }.each { build ->
+    evaluationDependsOn(build.path)
+    def (loader, mcPart) = build.name.split('-', 2) as List
+    def mc = mcPart.replace('_', '.')
+    def parts = mc.tokenize('.').collect { it as int }
+    def old = mc.startsWith('1.')
+    def fabricRange = old ? mc : ">=${parts[0]}.${parts[1]}- <${parts[0]}.${parts[1] + 1}-".toString()
+    def forgeRange = old ? "[${mc},1.${parts[1]}.${(parts[2] ?: 0) + 1})".toString()
+            : "[${parts[0]}.${parts[1]},${parts[0]}.${parts[1] + 1})".toString()
+    // Loom remaps its jar; ForgeGradle before 1.21 reobfuscates.
+    def source = loader == 'fabric' && build.tasks.findByName('remapJar') != null ? 'remapJar'
+            : loader == 'forge' && (mc.startsWith('1.19') || mc.startsWith('1.20')) ? 'reobfJar' : 'jar'
+    def versionJar = build.tasks.named(source)
+    def packMeta = null
+    if (loader == 'forge') {
+        def formats = packFormats[mc]
+        if (formats == null) throw new GradleException("No pack format listed for Minecraft ${mc}")
+        def pack = [description: "${releaseName} resources".toString()]
+        pack += old ? [pack_format: formats[0]] : [min_format: formats.min(), max_format: formats.max()]
+        packMeta = JsonOutput.toJson([pack: pack])
+    }
+
+    def task = tasks.register("releaseJar_${build.name}") {
+        dependsOn versionJar, coreJar
+        def input = versionJar.flatMap { it.archiveFile }
+        def core = coreJar.flatMap { it.archiveFile }
+        def output = layout.buildDirectory.file("release/${releaseName}-${loader}-${mc}-${modVersion}.jar")
+        inputs.files input, core
+        inputs.property 'packMeta', packMeta ?: ''
+        inputs.property 'range', loader == 'fabric' ? fabricRange : forgeRange
+        outputs.file output
+        doLast {
+            def seen = [] as Set
+            new ZipOutputStream(new FileOutputStream(output.get().asFile)).withCloseable { out ->
+                [input.get().asFile, core.get().asFile].each { file ->
+                    new ZipFile(file).withCloseable { zip ->
+                        zip.entries().each { entry ->
+                            if (!seen.add(entry.name)) return
+                            byte[] data = zip.getInputStream(entry).bytes
+                            if (entry.name == 'fabric.mod.json') {
+                                def json = new JsonSlurper().parseText(new String(data, 'UTF-8'))
+                                json.depends = (json.depends ?: [:]) + [minecraft: fabricRange]
+                                data = JsonOutput.prettyPrint(JsonOutput.toJson(json)).getBytes('UTF-8')
+                            } else if (entry.name == 'META-INF/mods.toml' || entry.name == 'META-INF/neoforge.mods.toml') {
+                                def blocks = new String(data, 'UTF-8').split(/(?m)(?=^\s*\[\[)/) as List
+                                data = blocks.collect { block ->
+                                    block =~ /modId\s*=\s*"minecraft"/
+                                            ? block.replaceAll(/versionRange\s*=\s*"[^"]*"/, "versionRange=\"${forgeRange}\"")
+                                            : block
+                                }.join('').getBytes('UTF-8')
+                            }
+                            out.putNextEntry(new ZipEntry(entry.name))
+                            out.write(data)
+                            out.closeEntry()
+                        }
+                    }
+                }
+                if (packMeta != null && seen.add('pack.mcmeta')) {
+                    out.putNextEntry(new ZipEntry('pack.mcmeta'))
+                    out.write(packMeta.getBytes('UTF-8'))
+                    out.closeEntry()
+                }
+            }
+        }
+    }
+    all.configure { dependsOn task }
+}
