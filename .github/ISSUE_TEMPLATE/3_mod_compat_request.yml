@@ -1,0 +1,41 @@
+name: Mod Compatibility Request
+description: Request compatibility with another machine, storage, energy, or recipe-viewer mod.
+title: "[Compat]: "
+labels: ["compatibility"]
+body:
+  - type: input
+    id: mod_name
+    attributes:
+      label: Mod Name & CurseForge/GitHub Link
+      placeholder: "e.g. Create, Mekanism, Barely Enough Items (BEI), JEI"
+    validations:
+      required: true
+  - type: dropdown
+    id: mc_version
+    attributes:
+      label: Minecraft Version
+      options:
+        - "26.4"
+        - "26.3"
+        - "26.2"
+        - "26.1.2"
+        - "1.21.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: loader
+    attributes:
+      label: Mod Loader
+      options:
+        - "NeoForge"
+        - "Fabric"
+        - "Forge"
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Compatibility Details
+      description: Describe what fails (e.g., item/fluid/FE transfer, native GUI passthrough, or ghost item dragging).
+    validations:
+      required: true

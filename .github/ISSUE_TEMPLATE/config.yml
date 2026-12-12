@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Tech Lights Wiki
-    url: https://itmecasey.com/wiki/techlights/
-    about: Light styles, wireless switches, RGBA strip remote, shaders, and config docs.
+  - name: Barely Tethered Wiki
+    url: https://itmecasey.com/wiki/barelytethered/
+    about: Tether frames, named networks, transfer channels, upgrades, and native config docs.
+  - name: CurseForge Page
+    url: https://www.curseforge.com/minecraft/mc-mods/barely-tethered
+    about: Downloads, changelogs, and release notes on CurseForge.

@@ -1,37 +1,12 @@
 name: Crash Report
-description: The game crashed or won't start, and Tech Lights may be involved.
-title: "[Crash] "
-labels: ["crash"]
+description: Report a game or server crash involving Barely Tethered.
+title: "[Crash]: "
+labels: ["bug", "crash"]
 body:
-  - type: markdown
-    attributes:
-      value: |
-        Sorry about the crash. Please upload the crash report from your `crash-reports` folder to https://mclo.gs or a GitHub gist and paste the link below.
-  - type: input
-    id: crash
-    attributes:
-      label: Crash report link
-      placeholder: https://mclo.gs/...
-    validations:
-      required: true
-  - type: textarea
-    id: when
-    attributes:
-      label: When does it crash?
-      placeholder: On startup / when placing a light / when opening Strip Remote or Beacon GUI / when toggling a switch
-    validations:
-      required: true
-  - type: input
-    id: version
-    attributes:
-      label: Tech Lights version
-      placeholder: "e.g. 2026.12.1"
-    validations:
-      required: true
   - type: dropdown
-    id: minecraft
+    id: mc_version
     attributes:
-      label: Minecraft version
+      label: Minecraft Version
       options:
         - "26.4"
         - "26.3"
@@ -43,19 +18,24 @@ body:
   - type: dropdown
     id: loader
     attributes:
-      label: Loader
+      label: Mod Loader
       options:
-        - Fabric
-        - Forge
-        - NeoForge
+        - "NeoForge"
+        - "Fabric"
+        - "Forge"
     validations:
       required: true
-  - type: dropdown
-    id: side
+  - type: input
+    id: log_link
     attributes:
-      label: Which side crashed?
-      options:
-        - The game (client)
-        - Dedicated server
+      label: Crash Report Link (mclo.gs / pastebin / gist)
+      placeholder: "https://mclo.gs/..."
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: What were you doing when it crashed?
+      description: Mention any other mods installed (e.g., BEI, JEI, EMI, Mekanism, Create, AE2).
     validations:
       required: true
