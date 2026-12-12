@@ -31,4 +31,5 @@ dependencies {
     mappings(loom.officialMojangMappings())
     modImplementation("net.fabricmc:fabric-loader:${property("fabric_loader_version")}")
     modImplementation("net.fabricmc.fabric-api:fabric-api:${property("mc_1_21_1_fabric_api")}")
+    include(modImplementation("teamreborn:energy:${property("energy_version_1_21")}")!!)
 }

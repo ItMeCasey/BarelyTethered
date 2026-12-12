@@ -23,6 +23,8 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
+import team.reborn.energy.api.EnergyStorage;
+import team.reborn.energy.api.EnergyStorageUtil;
 
 import java.util.function.Predicate;
 
@@ -118,6 +120,11 @@ public class FabricPlatformBridge implements PlatformBridge {
     public int transferEnergy(ServerLevel srcLevel, BlockPos srcPos, Direction srcFace,
                               ServerLevel dstLevel, BlockPos dstPos, Direction dstFace,
                               int maxFe) {
-        return 0;
+        if (maxFe <= 0) return 0;
+        EnergyStorage src = EnergyStorage.SIDED.find(srcLevel, srcPos, srcFace);
+        EnergyStorage dst = EnergyStorage.SIDED.find(dstLevel, dstPos, dstFace);
+        if (src == null || dst == null || !src.supportsExtraction() || !dst.supportsInsertion()) return 0;
+        // Team Reborn Energy units count one to one with FE.
+        return (int) EnergyStorageUtil.move(src, dst, maxFe, null);
     }
 }

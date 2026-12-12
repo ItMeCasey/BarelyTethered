@@ -32,5 +32,6 @@ dependencies {
     minecraft("com.mojang:minecraft:26.3")
     implementation("net.fabricmc:fabric-loader:${property("fabric_loader_version")}")
     implementation("net.fabricmc.fabric-api:fabric-api:${property("mc_26_3_fabric_api")}")
+    include(implementation("teamreborn:energy:${property("energy_version_26")}")!!)
 }
 
