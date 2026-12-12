@@ -1,0 +1,212 @@
+<!doctype html>
+<!--
+  Renders the Barely Tethered banners using the shared 5x7 pixel-art canvas font.
+  branding/source/render_banners.py screenshots every asset with headless Chrome.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  :root {
+    --bg0: #0f0e1a; --bg1: #1a1830; --edge: #2e2a46;
+    --cy: #2ec4d6; --cy-hi: #b4f6ff; --cy-lo: #1b7f95;
+    --blue: #4a9bff; --text: #f4f2ff; --muted: #a9a4c8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg0); overflow: hidden; }
+  body { font-family: "Bahnschrift", "Segoe UI", sans-serif; color: var(--text); }
+  .stage { position: relative; overflow: hidden;
+    background:
+      radial-gradient(ellipse at 18% 40%, rgba(46,196,214,.16), transparent 55%),
+      radial-gradient(ellipse at 85% 70%, rgba(74,155,255,.12), transparent 50%),
+      linear-gradient(160deg, var(--bg1), var(--bg0)); }
+  .stage::before { content: ""; position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+    background-size: 32px 32px; }
+  .stage > * { position: relative; }
+  canvas { image-rendering: pixelated; display: block; }
+  .icon { image-rendering: pixelated; display: block; filter: drop-shadow(0 10px 24px rgba(0,0,0,.5)); }
+  .tag { font-size: 28px; color: var(--muted); letter-spacing: .5px; }
+  .tag b { color: var(--text); font-weight: 600; }
+  .meta { display: flex; gap: 12px; flex-wrap: wrap; }
+  .pill { font-size: 20px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--edge);
+    background: rgba(255,255,255,.04); color: var(--muted); }
+  .pill.on { color: var(--bg0); background: var(--cy); border-color: var(--cy); font-weight: 600; }
+
+  .panel { display: inline-flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 6px;
+    background: rgba(16, 14, 28, .94); border: 2px solid #3a3360;
+    box-shadow: inset 0 0 0 2px rgba(0,0,0,.6), 0 18px 40px rgba(0,0,0,.45); }
+  .card-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 38px; }
+  .card { padding: 26px 28px; border-radius: 10px; background: rgba(16,14,28,.88); border: 2px solid var(--edge); }
+  .card h3 { font-size: 26px; color: var(--cy); margin-bottom: 10px; }
+  .card p { font-size: 20px; line-height: 1.45; color: var(--muted); }
+  .chip { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 11px;
+    background: #1f293b; border: 1px solid var(--cy); color: var(--text); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const FONT = {
+  A:[".###.","#...#","#...#","#####","#...#","#...#","#...#"],
+  B:["####.","#...#","#...#","####.","#...#","#...#","####."],
+  C:[".###.","#...#","#....","#....","#....","#...#",".###."],
+  D:["####.","#...#","#...#","#...#","#...#","#...#","####."],
+  E:["#####","#....","#....","####.","#....","#....","#####"],
+  F:["#####","#....","#....","####.","#....","#....","#...."],
+  G:[".###.","#...#","#....","#.###","#...#","#...#",".###."],
+  H:["#...#","#...#","#...#","#####","#...#","#...#","#...#"],
+  I:["###",".#.",".#.",".#.",".#.",".#.","###"],
+  J:["..###","...#.","...#.","...#.","#..#.","#..#.",".###."],
+  K:["#...#","#..#.","#.#..","##...","#.#..","#..#.","#...#"],
+  L:["#....","#....","#....","#....","#....","#....","#####"],
+  M:["#...#","##.##","#.#.#","#.#.#","#...#","#...#","#...#"],
+  N:["#...#","##..#","#.#.#","#..##","#...#","#...#","#...#"],
+  O:[".###.","#...#","#...#","#...#","#...#","#...#",".###."],
+  P:["####.","#...#","#...#","####.","#....","#....","#...."],
+  Q:[".###.","#...#","#...#","#...#","#.#.#","#..#.",".##.#"],
+  R:["####.","#...#","#...#","####.","#.#..","#..#.","#...#"],
+  S:[".####","#....","#....",".###.","....#","....#","####."],
+  T:["#####","..#..","..#..","..#..","..#..","..#..","..#.."],
+  U:["#...#","#...#","#...#","#...#","#...#","#...#",".###."],
+  V:["#...#","#...#","#...#","#...#","#...#",".#.#.","..#.."],
+  W:["#...#","#...#","#.#.#","#.#.#","##.##","#...#","#...#"],
+  X:["#...#","#...#",".#.#.","..#..",".#.#.","#...#","#...#"],
+  Y:["#...#","#...#",".#.#.","..#..","..#..","..#..","..#.."],
+  Z:["#####","....#","...#.","..#..",".#...","#....","#####"],
+  "&":[".##..","#..#.","#.#..",".##..","#.#.#","#..#.",".##.#"],
+  "+":[".....","..#..","..#..","#####","..#..","..#..","....."],
+  "-":[".....",".....",".....","#####",".....",".....","....."],
+  " ":["...","...","...","...","...","...","..."],
+};
+
+function drawPixelTitle(canvas, text, scale, gradTop, gradBot) {
+  text = text.toUpperCase();
+  let width = 0;
+  for (const ch of text) width += ((FONT[ch] || FONT[" "])[0].length + 1) * scale;
+  width = Math.max(1, width - scale);
+  const height = 7 * scale;
+  canvas.width = width + scale;
+  canvas.height = height + scale;
+  const ctx = canvas.getContext("2d");
+  const grad = ctx.createLinearGradient(0, 0, 0, height);
+  grad.addColorStop(0, gradTop);
+  grad.addColorStop(1, gradBot);
+  let x = 0;
+  for (const ch of text) {
+    const rows = FONT[ch] || FONT[" "];
+    for (let r = 0; r < rows.length; r++) {
+      for (let c = 0; c < rows[r].length; c++) {
+        if (rows[r][c] === "#") {
+          ctx.fillStyle = "#08070f";
+          ctx.fillRect(x + c * scale + scale, r * scale + scale, scale, scale);
+          ctx.fillStyle = grad;
+          ctx.fillRect(x + c * scale, r * scale, scale, scale);
+        }
+      }
+    }
+    x += (rows[0].length + 1) * scale;
+  }
+}
+
+const iconSrc = "../icon/icon_128.png";
+const root = document.getElementById("root");
+const mode = (location.hash || "#banner").slice(1);
+
+if (mode === "banner") {
+  root.innerHTML = `
+    <div class="stage" style="width:800px;height:150px;display:flex;align-items:center;padding:0 28px;gap:22px;">
+      <img class="icon" src="${iconSrc}" width="102" height="102">
+      <div style="flex:1;min-width:0;">
+        <canvas id="t"></canvas>
+        <div class="tag" style="font-size:16px;margin-top:6px;">Overlay frames for <b>Items, Fluids, Power &amp; Redstone</b> across dimensions.</div>
+        <div class="meta" style="margin-top:10px;gap:8px;">
+          <span class="pill on" style="font-size:12px;padding:4px 10px;">Fabric • Forge • NeoForge</span>
+          <span class="pill" style="font-size:12px;padding:4px 10px;">1.21.1 – 26.4</span>
+          <span class="pill" style="font-size:12px;padding:4px 10px;">BEI / JEI / EMI</span>
+        </div>
+      </div>
+      <div class="panel" style="transform:rotate(-2deg);width:170px;">
+        <div style="font-size:11px;color:var(--cy);font-weight:700;">TETHER SETTINGS</div>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;">
+          <span class="chip">Items: BOTH</span>
+          <span class="chip">Power: EXPORT</span>
+        </div>
+        <div style="font-size:10px;color:var(--muted);">Dim • Speed • Filter • Chunk</div>
+      </div>
+    </div>`;
+  drawPixelTitle(document.getElementById("t"), "BARELY TETHERED", 4, "#b4f6ff", "#1b7f95");
+} else if (mode.startsWith("h_")) {
+  const titles = {
+    h_features: "FEATURES",
+    h_upgrades: "UPGRADES",
+    h_usage: "HOW IT WORKS",
+    h_config: "CONFIGURATION",
+    h_faq: "FAQ",
+  };
+  root.innerHTML = `
+    <div class="stage" style="width:800px;height:46px;display:flex;align-items:center;padding:0 16px;gap:12px;border-top:2px solid var(--cy);">
+      <img class="icon" src="${iconSrc}" width="30" height="30">
+      <canvas id="t"></canvas>
+    </div>`;
+  drawPixelTitle(document.getElementById("t"), titles[mode] || "SECTION", 3, "#b4f6ff", "#1b7f95");
+} else if (mode === "social") {
+  root.innerHTML = `
+    <div class="stage" style="width:1280px;height:640px;display:flex;align-items:center;padding:0 96px;gap:56px;">
+      <img class="icon" src="../icon/icon_256.png" width="230" height="230">
+      <div>
+        <canvas id="t"></canvas>
+        <div class="tag" style="margin-top:18px;">Non-invasive <b>Tether Frame</b> overlays. Keep every machine GUI intact.</div>
+        <div class="meta" style="margin-top:26px;">
+          <span class="pill on">Fabric • Forge • NeoForge</span>
+          <span class="pill">Minecraft 1.21.1 – 26.4</span>
+          <span class="pill">Cross-Dimension</span>
+          <span class="pill">Ghost Filter Slots</span>
+        </div>
+      </div>
+    </div>`;
+  drawPixelTitle(document.getElementById("t"), "BARELY TETHERED", 7, "#b4f6ff", "#1b7f95");
+} else if (mode === "features") {
+  root.innerHTML = `
+    <div class="stage" style="width:1920px;height:1080px;padding:74px 96px;">
+      <div style="display:flex;align-items:center;gap:34px;">
+        <img class="icon" src="../icon/icon_256.png" width="128" height="128">
+        <div>
+          <canvas id="t"></canvas>
+          <div class="tag" style="margin-top:12px;">Tether blocks remotely across worlds &amp; dimensions without replacing them.</div>
+        </div>
+      </div>
+      <div class="card-grid">
+        <div class="card">
+          <h3>Overlay Frames</h3>
+          <p>Right-click any chest, furnace, tank, or modded machine with a Tether Frame. Normal clicks still open the machine's native GUI.</p>
+        </div>
+        <div class="card">
+          <h3>Tethering Card</h3>
+          <p>Right-click a tethered block to configure channels, faces, priority, and filters. Right-click air to manage Private, Team, or Public networks.</p>
+        </div>
+        <div class="card">
+          <h3>4 Transfer Channels</h3>
+          <p>Independent Import, Export, Both, or Disabled modes for Items, Fluids, Power (FE), and Channel-Based Redstone.</p>
+        </div>
+        <div class="card">
+          <h3>4 Upgrade Modules</h3>
+          <p>Install Dimensional, Speed, Filter, and Chunk-Loader upgrades directly onto any tethered frame.</p>
+        </div>
+        <div class="card">
+          <h3>Ghost Item Filters</h3>
+          <p>Drag items straight from BEI, JEI, or EMI into 8 visual Ghost Filter Slots, or type #tags and fluid IDs.</p>
+        </div>
+        <div class="card">
+          <h3>Native Loader Configs</h3>
+          <p>Built with ModConfigSpec (NeoForge), ForgeConfigSpec (Forge), and standard Fabric properties. Zero custom config parsers.</p>
+        </div>
+      </div>
+    </div>`;
+  drawPixelTitle(document.getElementById("t"), "BARELY TETHERED", 8, "#b4f6ff", "#1b7f95");
+}
+</script>
+</body>
+</html>
