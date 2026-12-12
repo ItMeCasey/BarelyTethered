@@ -1,6 +1,6 @@
 """Uploads every <Name>-<loader>-<mc>-<version>.jar in a folder to CurseForge, each tagged with its own versions.
 
-Environment: CURSEFORGE_PROJECT, CF_TOKEN, RELEASE_TYPE (default release), CF_ENVIRONMENTS (default Client,Server).
+Environment: CURSEFORGE_PROJECT, CF_TOKEN, RELEASE_TYPE (default beta), CF_ENVIRONMENTS (default Client,Server).
 """
 import glob
 import json
@@ -65,7 +65,7 @@ def main(folder):
             "changelog": changelog(version),
             "changelogType": "markdown",
             "displayName": f"{name} {version} ({LOADERS[loader]} {mc})",
-            "releaseType": os.environ.get("RELEASE_TYPE") or "release",
+            "releaseType": os.environ.get("RELEASE_TYPE") or "beta",
             "gameVersions": game_versions,
         }))
     for jar, metadata in uploads:
