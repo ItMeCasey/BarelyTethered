@@ -40,6 +40,12 @@ public record TetherSyncPayload(
             buf.writeVarInt(node.fluidMode().ordinal());
             buf.writeVarInt(node.energyMode().ordinal());
             buf.writeVarInt(node.redstoneMode().ordinal());
+            TetherMode[][] sm = node.copySideModes();
+            for (int s = 0; s < 6; s++) {
+                for (int c = 0; c < 4; c++) {
+                    buf.writeVarInt(sm[s][c].ordinal());
+                }
+            }
             buf.writeVarInt(node.redstoneCondition().ordinal());
             buf.writeVarInt(node.redstoneChannel());
             buf.writeVarInt(node.priority());
@@ -95,6 +101,15 @@ public record TetherSyncPayload(
             node.setFluidMode(TetherMode.values()[Math.max(0, Math.min(TetherMode.values().length - 1, buf.readVarInt()))]);
             node.setEnergyMode(TetherMode.values()[Math.max(0, Math.min(TetherMode.values().length - 1, buf.readVarInt()))]);
             node.setRedstoneMode(TetherMode.values()[Math.max(0, Math.min(TetherMode.values().length - 1, buf.readVarInt()))]);
+            TetherMode[][] sm = new TetherMode[6][4];
+            TetherMode[] modes = TetherMode.values();
+            for (int s = 0; s < 6; s++) {
+                for (int c = 0; c < 4; c++) {
+                    int ord = buf.readVarInt();
+                    sm[s][c] = modes[Math.max(0, Math.min(modes.length - 1, ord))];
+                }
+            }
+            node.setSideModes(sm);
             node.setRedstoneCondition(RedstoneCondition.values()[Math.max(0, Math.min(RedstoneCondition.values().length - 1, buf.readVarInt()))]);
             node.setRedstoneChannel(buf.readVarInt());
             node.setPriority(buf.readVarInt());

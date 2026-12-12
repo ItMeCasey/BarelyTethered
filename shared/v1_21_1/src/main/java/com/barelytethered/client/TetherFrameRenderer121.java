@@ -8,18 +8,26 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import org.joml.Matrix4f;
 
 import java.util.List;
 
 /**
- * Renders glowing wireframe frame overlays on tethered blocks in MC 1.21.1.
+ * Renders the textured Tether Frame overlay on all 6 faces of each tethered block's bounding box (MC 1.21.1).
  */
 public final class TetherFrameRenderer121 {
+    private static final ResourceLocation OVERLAY_TEX =
+            ResourceLocation.fromNamespaceAndPath(BarelyTetheredMod.MOD_ID, "textures/block/tether_frame_overlay.png");
+
     private TetherFrameRenderer121() {}
 
     public static void render(PoseStack poseStack, Camera camera) {
@@ -30,12 +38,14 @@ public final class TetherFrameRenderer121 {
         if (nodes.isEmpty()) return;
 
         Vec3 camPos = camera.getPosition();
-        MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
-        VertexConsumer consumer = buffers.getBuffer(RenderType.lines());
         float alpha = BarelyTetheredMod.CONFIG.frameGlowAlpha();
+        MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
+        RenderType rt = RenderType.entityTranslucent(OVERLAY_TEX);
+        VertexConsumer vc = buffers.getBuffer(rt);
 
         poseStack.pushPose();
         poseStack.translate(-camPos.x, -camPos.y, -camPos.z);
+        Matrix4f mat = poseStack.last().pose();
 
         for (TetherNode node : nodes) {
             double dx = node.x() + 0.5 - camPos.x;
@@ -45,24 +55,45 @@ public final class TetherFrameRenderer121 {
 
             int rgb = 0x38BDF8;
             TetherNetwork net = ClientTetherCache.getNetwork(node.networkId());
-            if (net != null) {
-                rgb = net.colorRgb();
-            }
-            if (!node.isActive()) {
-                rgb = 0x64748B;
-            }
+            if (net != null) rgb = net.colorRgb();
+            if (!node.isActive()) rgb = 0x64748B;
+
             float r = ((rgb >> 16) & 0xFF) / 255.0f;
             float g = ((rgb >> 8) & 0xFF) / 255.0f;
             float b = (rgb & 0xFF) / 255.0f;
 
-            AABB box = new AABB(
-                    node.x() - 0.004, node.y() - 0.004, node.z() - 0.004,
-                    node.x() + 1.004, node.y() + 1.004, node.z() + 1.004
-            );
-            LevelRenderer.renderLineBox(poseStack, consumer, box, r, g, b, alpha);
+            BlockPos bp = new BlockPos(node.x(), node.y(), node.z());
+            VoxelShape shape = mc.level.getBlockState(bp).getShape(mc.level, bp);
+            AABB box = (shape.isEmpty() ? new AABB(0, 0, 0, 1, 1, 1) : shape.bounds()).move(bp).inflate(0.004);
+            emitTexturedCube(vc, mat, (float) box.minX, (float) box.minY, (float) box.minZ,
+                    (float) box.maxX, (float) box.maxY, (float) box.maxZ, r, g, b, alpha);
         }
 
         poseStack.popPose();
-        buffers.endBatch(RenderType.lines());
+        buffers.endBatch(rt);
+    }
+
+    private static void emitTexturedCube(VertexConsumer vc, Matrix4f m,
+                                         float x0, float y0, float z0, float x1, float y1, float z1,
+                                         float r, float g, float b, float a) {
+        quad(vc, m, x0, y0, z1, x0, y0, z0, x1, y0, z0, x1, y0, z1, 0, -1, 0, r, g, b, a);
+        quad(vc, m, x0, y1, z0, x0, y1, z1, x1, y1, z1, x1, y1, z0, 0, 1, 0, r, g, b, a);
+        quad(vc, m, x1, y1, z0, x1, y0, z0, x0, y0, z0, x0, y1, z0, 0, 0, -1, r, g, b, a);
+        quad(vc, m, x0, y1, z1, x0, y0, z1, x1, y0, z1, x1, y1, z1, 0, 0, 1, r, g, b, a);
+        quad(vc, m, x0, y1, z0, x0, y0, z0, x0, y0, z1, x0, y1, z1, -1, 0, 0, r, g, b, a);
+        quad(vc, m, x1, y1, z1, x1, y0, z1, x1, y0, z0, x1, y1, z0, 1, 0, 0, r, g, b, a);
+    }
+
+    private static void quad(VertexConsumer vc, Matrix4f m,
+                             float x0, float y0, float z0,
+                             float x1, float y1, float z1,
+                             float x2, float y2, float z2,
+                             float x3, float y3, float z3,
+                             float nx, float ny, float nz,
+                             float r, float g, float b, float a) {
+        vc.addVertex(m, x0, y0, z0).setColor(r, g, b, a).setUv(0, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(nx, ny, nz);
+        vc.addVertex(m, x1, y1, z1).setColor(r, g, b, a).setUv(0, 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(nx, ny, nz);
+        vc.addVertex(m, x2, y2, z2).setColor(r, g, b, a).setUv(1, 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(nx, ny, nz);
+        vc.addVertex(m, x3, y3, z3).setColor(r, g, b, a).setUv(1, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(nx, ny, nz);
     }
 }

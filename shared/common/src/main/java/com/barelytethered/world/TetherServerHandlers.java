@@ -31,6 +31,7 @@ public final class TetherServerHandlers {
         }
         TetherWorldSavedData data = VersionBridge.get().getOrCreateSavedData(server);
         PlatformBridge.get().sendSyncToPlayer(player, data.toSyncPayload());
+        ShowcaseWorldBuilder.maybeBuild(player);
     }
 
     public static void onBlockBroken(ServerLevel level, BlockPos pos) {
@@ -42,7 +43,7 @@ public final class TetherServerHandlers {
         TetherWorldSavedData data = VersionBridge.get().getOrCreateSavedData(server);
         TetherNode removed = data.removeNode(dim, pos);
         if (removed != null) {
-            dropTetherAndUpgrades(level, pos, removed);
+            dropUpgrades(level, pos, removed);
             PlatformBridge.get().broadcastSyncToAll(server, data.toSyncPayload());
         }
     }
@@ -52,7 +53,7 @@ public final class TetherServerHandlers {
         if (held.isEmpty()) {
             return InteractionResult.PASS;
         }
-        MinecraftServer server = level.getServer();
+        MinecraftServer server = VersionBridge.get().getServer(player);
         if (server == null) {
             return InteractionResult.PASS;
         }
@@ -60,40 +61,10 @@ public final class TetherServerHandlers {
         TetherWorldSavedData data = VersionBridge.get().getOrCreateSavedData(server);
         TetherNode existing = data.getNode(dim, pos);
 
-        // 1. Holding Tether Frame
-        if (held.is(BarelyTetheredRegistries.TETHER_FRAME.get())) {
-            if (existing == null) {
-                TetherNetwork net = resolveSelectedOrDefaultNetwork(player, held, data);
-                TetherNode node = new TetherNode(dim, pos.getX(), pos.getY(), pos.getZ(),
-                        net != null ? net.id() : "", player.getStringUUID());
-                data.putNode(node);
-                if (!player.isCreative()) {
-                    held.shrink(1);
-                }
-                VersionBridge.get().playSound(level, pos, SoundEvents.EXPERIENCE_ORB_PICKUP);
-                PlatformBridge.get().broadcastSyncToAll(server, data.toSyncPayload());
-                VersionBridge.get().sendActionBar(player, Component.translatable("message.barelytethered.tether_attached",
-                        net != null ? net.name() : "None"));
-                return InteractionResult.SUCCESS;
-            } else if (player.isShiftKeyDown()) {
-                TetherNode removed = data.removeNode(dim, pos);
-                if (removed != null) {
-                    dropTetherAndUpgrades(level, pos, removed);
-                    VersionBridge.get().playSound(level, pos, SoundEvents.EXPERIENCE_ORB_PICKUP);
-                    PlatformBridge.get().broadcastSyncToAll(server, data.toSyncPayload());
-                    VersionBridge.get().sendActionBar(player, Component.translatable("message.barelytethered.tether_removed"));
-                    return InteractionResult.SUCCESS;
-                }
-            } else {
-                VersionBridge.get().sendActionBar(player, Component.translatable("message.barelytethered.already_tethered"));
-                return InteractionResult.SUCCESS;
-            }
-        }
-
-        // 2. Holding an Upgrade item -> install directly into an existing tether frame
+        // 1. Holding an Upgrade item + Shift+Right-Click -> install onto an existing tethered block
         TetherUpgradeType upgradeType = upgradeForItem(held);
         if (upgradeType != null) {
-            if (existing != null) {
+            if (existing != null && player.isShiftKeyDown()) {
                 TetherNetwork net = data.networks().get(existing.networkId());
                 if (net != null && !TetherLogic.canAccess(net, player.getStringUUID())) {
                     VersionBridge.get().sendActionBar(player, Component.translatable("message.barelytethered.no_access"));
@@ -117,26 +88,20 @@ public final class TetherServerHandlers {
             return InteractionResult.PASS;
         }
 
-        // 3. Holding Tethering Card
+        // 2. Holding Tethering Card:
+        //    - Shift+Right-Click untethered block -> attach visual tether frame
+        //    - Right-Click (or Shift+Right-Click) tethered block -> sync & let client open Tether Settings GUI
+        //    (Detaching is only done via the GUI Detach button or breaking the host block.)
         if (held.is(BarelyTetheredRegistries.TETHER_CARD.get())) {
             if (existing == null && player.isShiftKeyDown()) {
-                // Shift+Right-Click with Tethering Card consumes a Tether Frame from inventory to attach!
-                int frameSlot = findTetherFrameSlot(player);
-                if (frameSlot >= 0 || player.isCreative()) {
-                    if (!player.isCreative() && frameSlot >= 0) {
-                        player.getInventory().getItem(frameSlot).shrink(1);
-                    }
-                    TetherNetwork net = resolveSelectedOrDefaultNetwork(player, held, data);
-                    TetherNode node = new TetherNode(dim, pos.getX(), pos.getY(), pos.getZ(),
-                            net != null ? net.id() : "", player.getStringUUID());
-                    data.putNode(node);
-                    VersionBridge.get().playSound(level, pos, SoundEvents.EXPERIENCE_ORB_PICKUP);
-                    PlatformBridge.get().broadcastSyncToAll(server, data.toSyncPayload());
-                    VersionBridge.get().sendActionBar(player, Component.translatable("message.barelytethered.tether_attached",
-                            net != null ? net.name() : "None"));
-                    return InteractionResult.SUCCESS;
-                }
-                VersionBridge.get().sendActionBar(player, Component.translatable("message.barelytethered.need_tether_frame"));
+                TetherNetwork net = resolveSelectedOrDefaultNetwork(player, held, data);
+                TetherNode node = new TetherNode(dim, pos.getX(), pos.getY(), pos.getZ(),
+                        net != null ? net.id() : "", player.getStringUUID());
+                data.putNode(node);
+                VersionBridge.get().playSound(level, pos, SoundEvents.EXPERIENCE_ORB_PICKUP);
+                PlatformBridge.get().broadcastSyncToAll(server, data.toSyncPayload());
+                VersionBridge.get().sendActionBar(player, Component.translatable("message.barelytethered.tether_attached",
+                        net != null ? net.name() : "None"));
                 return InteractionResult.SUCCESS;
             }
             if (existing != null) {
@@ -169,7 +134,7 @@ public final class TetherServerHandlers {
         if (payload.removeTether()) {
             data.removeNode(payload.dimension(), payload.pos());
             if (level != null) {
-                dropTetherAndUpgrades(level, payload.pos(), node);
+                dropUpgrades(level, payload.pos(), node);
             }
             PlatformBridge.get().broadcastSyncToAll(server, data.toSyncPayload());
             return;
@@ -193,6 +158,9 @@ public final class TetherServerHandlers {
         node.setFluidMode(payload.fluidMode());
         node.setEnergyMode(payload.energyMode());
         node.setRedstoneMode(payload.redstoneMode());
+        if (payload.sideModes() != null) {
+            node.setSideModes(payload.sideModes());
+        }
         node.setRedstoneCondition(payload.redstoneCondition());
         node.setRedstoneChannel(payload.redstoneChannel());
         node.setPriority(payload.priority());
@@ -293,32 +261,10 @@ public final class TetherServerHandlers {
                 return net;
             }
         }
-        // Check offhand/mainhand Tethering Card if holding Frame
-        ItemStack other = player.getOffhandItem();
-        if (other.is(BarelyTetheredRegistries.TETHER_CARD.get())) {
-            String cardNetId = VersionBridge.get().getCustomString(other, "network_id");
-            if (cardNetId != null && !cardNetId.isEmpty()) {
-                TetherNetwork net = data.networks().get(cardNetId);
-                if (net != null && TetherLogic.canAccess(net, player.getStringUUID())) {
-                    return net;
-                }
-            }
-        }
         return data.getOrCreateDefaultNetwork(player.getStringUUID(), player.getName().getString());
     }
 
-    private static int findTetherFrameSlot(ServerPlayer player) {
-        Item frame = BarelyTetheredRegistries.TETHER_FRAME.get();
-        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-            if (player.getInventory().getItem(i).is(frame)) {
-                return i;
-            }
-        }
-        return -1;
-    }
-
-    private static void dropTetherAndUpgrades(ServerLevel level, BlockPos pos, TetherNode node) {
-        spawnDrop(level, pos, new ItemStack(BarelyTetheredRegistries.TETHER_FRAME.get()));
+    private static void dropUpgrades(ServerLevel level, BlockPos pos, TetherNode node) {
         for (TetherUpgradeType upg : node.upgrades()) {
             spawnDrop(level, pos, new ItemStack(itemForUpgrade(upg)));
         }

@@ -105,31 +105,64 @@ public final class TetherTransferEngine {
                         continue;
                     }
 
-                    Direction srcDir = toDirection(src.face());
-                    Direction dstDir = toDirection(dst.face());
-
                     if (wantItems && dst.itemMode().canImport()) {
-                        int maxItems = TetherLogic.effectiveItemRate(src, dst, BarelyTetheredMod.CONFIG);
+                        int remaining = TetherLogic.effectiveItemRate(src, dst, BarelyTetheredMod.CONFIG);
                         Predicate<ItemStack> filter = stack -> {
                             String id = VersionBridge.get().getItemId(stack);
                             Set<String> tags = VersionBridge.get().getItemTags(stack);
                             return TetherLogic.matchesFilter(src, id, tags)
                                     && TetherLogic.matchesFilter(dst, id, tags);
                         };
-                        PlatformBridge.get().transferItems(srcLevel, srcPos, srcDir, dstLevel, dstPos, dstDir, maxItems, filter);
+                        for (TetherFace srcSide : TetherNode.SIDES) {
+                            if (remaining <= 0) break;
+                            if (!src.itemMode(srcSide).canExport()) continue;
+                            for (TetherFace dstSide : TetherNode.SIDES) {
+                                if (remaining <= 0) break;
+                                if (!dst.itemMode(dstSide).canImport()) continue;
+                                int moved = PlatformBridge.get().transferItems(
+                                        srcLevel, srcPos, toDirection(srcSide),
+                                        dstLevel, dstPos, toDirection(dstSide),
+                                        remaining, filter);
+                                remaining -= moved;
+                            }
+                        }
                     }
 
                     if (wantFluids && dst.fluidMode().canImport()) {
-                        int maxMb = TetherLogic.effectiveFluidRate(src, dst, BarelyTetheredMod.CONFIG);
+                        int remaining = TetherLogic.effectiveFluidRate(src, dst, BarelyTetheredMod.CONFIG);
                         Predicate<String> fluidFilter = fluidId ->
                                 TetherLogic.matchesFilter(src, fluidId, Set.of())
                                         && TetherLogic.matchesFilter(dst, fluidId, Set.of());
-                        PlatformBridge.get().transferFluids(srcLevel, srcPos, srcDir, dstLevel, dstPos, dstDir, maxMb, fluidFilter);
+                        for (TetherFace srcSide : TetherNode.SIDES) {
+                            if (remaining <= 0) break;
+                            if (!src.fluidMode(srcSide).canExport()) continue;
+                            for (TetherFace dstSide : TetherNode.SIDES) {
+                                if (remaining <= 0) break;
+                                if (!dst.fluidMode(dstSide).canImport()) continue;
+                                int moved = PlatformBridge.get().transferFluids(
+                                        srcLevel, srcPos, toDirection(srcSide),
+                                        dstLevel, dstPos, toDirection(dstSide),
+                                        remaining, fluidFilter);
+                                remaining -= moved;
+                            }
+                        }
                     }
 
                     if (wantEnergy && dst.energyMode().canImport()) {
-                        int maxFe = TetherLogic.effectiveEnergyRate(src, dst, BarelyTetheredMod.CONFIG);
-                        PlatformBridge.get().transferEnergy(srcLevel, srcPos, srcDir, dstLevel, dstPos, dstDir, maxFe);
+                        int remaining = TetherLogic.effectiveEnergyRate(src, dst, BarelyTetheredMod.CONFIG);
+                        for (TetherFace srcSide : TetherNode.SIDES) {
+                            if (remaining <= 0) break;
+                            if (!src.energyMode(srcSide).canExport()) continue;
+                            for (TetherFace dstSide : TetherNode.SIDES) {
+                                if (remaining <= 0) break;
+                                if (!dst.energyMode(dstSide).canImport()) continue;
+                                int moved = PlatformBridge.get().transferEnergy(
+                                        srcLevel, srcPos, toDirection(srcSide),
+                                        dstLevel, dstPos, toDirection(dstSide),
+                                        remaining);
+                                remaining -= moved;
+                            }
+                        }
                     }
                 }
             }

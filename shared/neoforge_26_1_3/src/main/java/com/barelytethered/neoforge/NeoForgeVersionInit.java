@@ -86,8 +86,7 @@ public final class NeoForgeVersionInit {
 
     public static void initClient(IEventBus modEventBus) {
         if (FMLEnvironment.getDist().isClient()) {
-            NeoForge.EVENT_BUS.addListener((RenderLevelStageEvent.AfterTranslucentBlocks e) ->
-                    TetherFrameRenderer26.render(e.getPoseStack()));
+            NeoForgeOverlayHook.register();
             NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) ->
                     ClientTetherCache.clear());
             if ("true".equalsIgnoreCase(System.getProperty("barelytethered.smokeExit"))) {

@@ -16,7 +16,7 @@ public final class BarelyTetheredConfigValues {
     private int maxNetworksPerPlayer = 16;
     private int maxChunkLoadersPerPlayer = 8;
     private boolean allowCrossDimensionWithUpgrade = true;
-    private float frameGlowAlpha = 0.80f;
+    private float frameGlowAlpha = 0.55f;
 
     public int maxRangeSameDimension() {
         return maxRangeSameDimension;

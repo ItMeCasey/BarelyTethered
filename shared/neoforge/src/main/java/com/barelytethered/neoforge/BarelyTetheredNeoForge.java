@@ -3,7 +3,6 @@ package com.barelytethered.neoforge;
 import com.barelytethered.BarelyTetheredMod;
 import com.barelytethered.core.TetherUpgradeType;
 import com.barelytethered.item.TetherCardItem;
-import com.barelytethered.item.TetherFrameItem;
 import com.barelytethered.item.TetherUpgradeItem;
 import com.barelytethered.network.TetherPayloads;
 import com.barelytethered.platform.BarelyTetheredRegistries;
@@ -39,8 +38,6 @@ public class BarelyTetheredNeoForge {
     public static final DeferredRegister<CreativeModeTab> TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, BarelyTetheredMod.MOD_ID);
 
-    public static final DeferredItem<Item> TETHER_FRAME = ITEMS.register("tether_frame",
-            () -> new TetherFrameItem(new Item.Properties()));
     public static final DeferredItem<Item> TETHER_CARD = ITEMS.register("tether_card",
             () -> new TetherCardItem(new Item.Properties()));
     public static final DeferredItem<Item> DIMENSIONAL_UPGRADE = ITEMS.register("dimensional_upgrade",
@@ -55,9 +52,8 @@ public class BarelyTetheredNeoForge {
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main",
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.barelytethered"))
-                    .icon(() -> new ItemStack(TETHER_FRAME.get()))
+                    .icon(() -> new ItemStack(TETHER_CARD.get()))
                     .displayItems((params, output) -> {
-                        output.accept(TETHER_FRAME.get());
                         output.accept(TETHER_CARD.get());
                         output.accept(DIMENSIONAL_UPGRADE.get());
                         output.accept(SPEED_UPGRADE.get());
@@ -70,7 +66,6 @@ public class BarelyTetheredNeoForge {
         NeoForgeVersionInit.init();
         PlatformBridge.Holder.init(new NeoForgePlatformBridge());
 
-        BarelyTetheredRegistries.TETHER_FRAME = TETHER_FRAME;
         BarelyTetheredRegistries.TETHER_CARD = TETHER_CARD;
         BarelyTetheredRegistries.DIMENSIONAL_UPGRADE = DIMENSIONAL_UPGRADE;
         BarelyTetheredRegistries.SPEED_UPGRADE = SPEED_UPGRADE;
@@ -109,7 +104,14 @@ public class BarelyTetheredNeoForge {
             }
         });
         NeoForge.EVENT_BUS.addListener((PlayerInteractEvent.RightClickBlock e) -> {
-            if (e.getEntity() instanceof ServerPlayer sp && e.getLevel() instanceof ServerLevel sl) {
+            if (e.getLevel().isClientSide()) {
+                InteractionResult res = com.barelytethered.client.TetherClientHandlers.onRightClickBlock(
+                        e.getEntity(), e.getLevel(), e.getPos(), e.getItemStack());
+                if (res != InteractionResult.PASS) {
+                    e.setCanceled(true);
+                    e.setCancellationResult(res);
+                }
+            } else if (e.getEntity() instanceof ServerPlayer sp && e.getLevel() instanceof ServerLevel sl) {
                 InteractionResult res = TetherServerHandlers.onRightClickBlock(
                         sp, sl, e.getPos(), e.getHand(), e.getItemStack());
                 if (res != InteractionResult.PASS) {

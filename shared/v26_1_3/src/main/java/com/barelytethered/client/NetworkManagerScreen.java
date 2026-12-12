@@ -10,7 +10,7 @@ public class NetworkManagerScreen extends AbstractV26NetworkManagerScreen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        renderNetworks(graphics, mouseX, mouseY);
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
-        renderNetworks(graphics);
     }
 }

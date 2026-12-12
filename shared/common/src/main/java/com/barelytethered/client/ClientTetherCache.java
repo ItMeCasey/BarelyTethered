@@ -15,8 +15,13 @@ public final class ClientTetherCache {
     private static final Map<String, TetherNode> NODES = new LinkedHashMap<>();
     private static final Map<String, List<TetherNode>> BY_DIMENSION = new HashMap<>();
     private static final Map<String, Integer> REDSTONE_SIGNALS = new HashMap<>();
+    private static Runnable onSyncListener;
 
     private ClientTetherCache() {}
+
+    public static void setOnSyncListener(Runnable listener) {
+        onSyncListener = listener;
+    }
 
     public static synchronized void applySync(TetherSyncPayload payload) {
         NETWORKS.clear();
@@ -32,6 +37,10 @@ public final class ClientTetherCache {
             BY_DIMENSION.computeIfAbsent(node.dimension(), k -> new ArrayList<>()).add(node);
         }
         REDSTONE_SIGNALS.putAll(payload.redstoneSignals());
+        Runnable listener = onSyncListener;
+        if (listener != null) {
+            listener.run();
+        }
     }
 
     public static synchronized void clear() {

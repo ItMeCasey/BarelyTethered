@@ -19,6 +19,7 @@ public record TetherNodeUpdatePayload(
         TetherMode fluidMode,
         TetherMode energyMode,
         TetherMode redstoneMode,
+        TetherMode[][] sideModes,
         RedstoneCondition redstoneCondition,
         int redstoneChannel,
         int priority,
@@ -38,6 +39,13 @@ public record TetherNodeUpdatePayload(
         buf.writeVarInt(fluidMode.ordinal());
         buf.writeVarInt(energyMode.ordinal());
         buf.writeVarInt(redstoneMode.ordinal());
+        for (int s = 0; s < 6; s++) {
+            for (int c = 0; c < 4; c++) {
+                TetherMode m = (sideModes != null && s < sideModes.length && sideModes[s] != null && c < sideModes[s].length && sideModes[s][c] != null)
+                        ? sideModes[s][c] : TetherMode.DISABLED;
+                buf.writeVarInt(m.ordinal());
+            }
+        }
         buf.writeVarInt(redstoneCondition.ordinal());
         buf.writeVarInt(redstoneChannel);
         buf.writeVarInt(priority);
@@ -61,6 +69,14 @@ public record TetherNodeUpdatePayload(
         TetherMode fluidMode = TetherMode.values()[Math.max(0, Math.min(TetherMode.values().length - 1, buf.readVarInt()))];
         TetherMode energyMode = TetherMode.values()[Math.max(0, Math.min(TetherMode.values().length - 1, buf.readVarInt()))];
         TetherMode redstoneMode = TetherMode.values()[Math.max(0, Math.min(TetherMode.values().length - 1, buf.readVarInt()))];
+        TetherMode[][] sideModes = new TetherMode[6][4];
+        TetherMode[] modes = TetherMode.values();
+        for (int s = 0; s < 6; s++) {
+            for (int c = 0; c < 4; c++) {
+                int ord = buf.readVarInt();
+                sideModes[s][c] = modes[Math.max(0, Math.min(modes.length - 1, ord))];
+            }
+        }
         RedstoneCondition rsCond = RedstoneCondition.values()[Math.max(0, Math.min(RedstoneCondition.values().length - 1, buf.readVarInt()))];
         int rsChannel = buf.readVarInt();
         int priority = buf.readVarInt();
@@ -75,7 +91,7 @@ public record TetherNodeUpdatePayload(
         }
         String removeUpgrade = buf.readUtf();
         return new TetherNodeUpdatePayload(
-                dim, pos, netId, face, itemMode, fluidMode, energyMode, redstoneMode,
+                dim, pos, netId, face, itemMode, fluidMode, energyMode, redstoneMode, sideModes,
                 rsCond, rsChannel, priority, active, removeTether, wl, nbt, entries, removeUpgrade
         );
     }

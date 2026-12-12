@@ -10,7 +10,8 @@ public class TetherSettingsScreen extends AbstractV26TetherSettingsScreen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics) {
+        renderTether(graphics, -1, -1);
         super.extractRenderState(graphics);
-        renderTether(graphics);
+        renderUpgradeIcons(graphics);
     }
 }

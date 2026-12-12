@@ -1,4 +1,4 @@
-﻿plugins {
+plugins {
     id("net.neoforged.moddev") version "2.0.150"
 }
 
@@ -11,6 +11,10 @@ neoForge {
             val smoke = System.getProperty("barelytethered.smokeExit")
             if (smoke != null) {
                 systemProperty("barelytethered.smokeExit", smoke)
+            }
+            val showcase = System.getProperty("barelytethered.buildShowcase")
+            if (showcase != null) {
+                systemProperty("barelytethered.buildShowcase", showcase)
             }
             programArguments.addAll("--width", "1280", "--height", "720")
         }

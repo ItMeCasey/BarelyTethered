@@ -6,19 +6,27 @@ import com.barelytethered.core.TetherNode;
 import com.barelytethered.platform.VersionBridge;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.joml.Matrix4f;
 
 import java.util.List;
 
 /**
- * Renders glowing 12-edge wireframe frame overlays on tethered blocks in MC 26.1.2.
+ * Renders the textured Tether Frame overlay on all 6 faces of each tethered block's bounding box (MC 26.1.2).
  */
 public final class TetherFrameRenderer26 {
+    private static final Identifier OVERLAY_TEX =
+            Identifier.fromNamespaceAndPath(BarelyTetheredMod.MOD_ID, "textures/block/tether_frame_overlay.png");
+
     private TetherFrameRenderer26() {}
 
     public static void render(PoseStack poseStack) {
@@ -28,11 +36,11 @@ public final class TetherFrameRenderer26 {
         List<TetherNode> nodes = ClientTetherCache.getNodesInDimension(dim);
         if (nodes.isEmpty()) return;
 
-        Camera camera = mc.gameRenderer.getMainCamera();
-        Vec3 camPos = camera.position();
-        MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
-        VertexConsumer consumer = buffers.getBuffer(RenderTypes.lines());
+        Vec3 camPos = mc.gameRenderer.getMainCamera().position();
         float alpha = BarelyTetheredMod.CONFIG.frameGlowAlpha();
+        MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
+        RenderType rt = RenderTypes.entityTranslucent(OVERLAY_TEX, false);
+        VertexConsumer vc = buffers.getBuffer(rt);
 
         poseStack.pushPose();
         poseStack.translate(-camPos.x, -camPos.y, -camPos.z);
@@ -53,38 +61,38 @@ public final class TetherFrameRenderer26 {
             float g = ((rgb >> 8) & 0xFF) / 255.0f;
             float b = (rgb & 0xFF) / 255.0f;
 
-            drawWireBox(consumer, mat,
-                    node.x() - 0.004f, node.y() - 0.004f, node.z() - 0.004f,
-                    node.x() + 1.004f, node.y() + 1.004f, node.z() + 1.004f,
-                    r, g, b, alpha);
+            BlockPos bp = new BlockPos(node.x(), node.y(), node.z());
+            VoxelShape shape = mc.level.getBlockState(bp).getShape(mc.level, bp);
+            AABB box = (shape.isEmpty() ? new AABB(0, 0, 0, 1, 1, 1) : shape.bounds()).move(bp).inflate(0.004);
+            emitTexturedCube(vc, mat, (float) box.minX, (float) box.minY, (float) box.minZ,
+                    (float) box.maxX, (float) box.maxY, (float) box.maxZ, r, g, b, alpha);
         }
 
         poseStack.popPose();
-        buffers.endBatch(RenderTypes.lines());
+        buffers.endBatch(rt);
     }
 
-    private static void drawWireBox(VertexConsumer c, Matrix4f m,
-                                    float x0, float y0, float z0, float x1, float y1, float z1,
-                                    float r, float g, float b, float a) {
-        line(c, m, x0, y0, z0, x1, y0, z0, r, g, b, a);
-        line(c, m, x1, y0, z0, x1, y0, z1, r, g, b, a);
-        line(c, m, x1, y0, z1, x0, y0, z1, r, g, b, a);
-        line(c, m, x0, y0, z1, x0, y0, z0, r, g, b, a);
-
-        line(c, m, x0, y1, z0, x1, y1, z0, r, g, b, a);
-        line(c, m, x1, y1, z0, x1, y1, z1, r, g, b, a);
-        line(c, m, x1, y1, z1, x0, y1, z1, r, g, b, a);
-        line(c, m, x0, y1, z1, x0, y1, z0, r, g, b, a);
-
-        line(c, m, x0, y0, z0, x0, y1, z0, r, g, b, a);
-        line(c, m, x1, y0, z0, x1, y1, z0, r, g, b, a);
-        line(c, m, x1, y0, z1, x1, y1, z1, r, g, b, a);
-        line(c, m, x0, y0, z1, x0, y1, z1, r, g, b, a);
+    private static void emitTexturedCube(VertexConsumer vc, Matrix4f m,
+                                         float x0, float y0, float z0, float x1, float y1, float z1,
+                                         float r, float g, float b, float a) {
+        quad(vc, m, x0, y0, z1, x0, y0, z0, x1, y0, z0, x1, y0, z1, 0, -1, 0, r, g, b, a);
+        quad(vc, m, x0, y1, z0, x0, y1, z1, x1, y1, z1, x1, y1, z0, 0, 1, 0, r, g, b, a);
+        quad(vc, m, x1, y1, z0, x1, y0, z0, x0, y0, z0, x0, y1, z0, 0, 0, -1, r, g, b, a);
+        quad(vc, m, x0, y1, z1, x0, y0, z1, x1, y0, z1, x1, y1, z1, 0, 0, 1, r, g, b, a);
+        quad(vc, m, x0, y1, z0, x0, y0, z0, x0, y0, z1, x0, y1, z1, -1, 0, 0, r, g, b, a);
+        quad(vc, m, x1, y1, z1, x1, y0, z1, x1, y0, z0, x1, y1, z0, 1, 0, 0, r, g, b, a);
     }
 
-    private static void line(VertexConsumer c, Matrix4f m, float x0, float y0, float z0, float x1, float y1, float z1,
+    private static void quad(VertexConsumer vc, Matrix4f m,
+                             float x0, float y0, float z0,
+                             float x1, float y1, float z1,
+                             float x2, float y2, float z2,
+                             float x3, float y3, float z3,
+                             float nx, float ny, float nz,
                              float r, float g, float b, float a) {
-        c.addVertex(m, x0, y0, z0).setColor(r, g, b, a).setNormal(0, 1, 0);
-        c.addVertex(m, x1, y1, z1).setColor(r, g, b, a).setNormal(0, 1, 0);
+        vc.addVertex(m, x0, y0, z0).setColor(r, g, b, a).setUv(0, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0x00F000F0).setNormal(nx, ny, nz);
+        vc.addVertex(m, x1, y1, z1).setColor(r, g, b, a).setUv(0, 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0x00F000F0).setNormal(nx, ny, nz);
+        vc.addVertex(m, x2, y2, z2).setColor(r, g, b, a).setUv(1, 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0x00F000F0).setNormal(nx, ny, nz);
+        vc.addVertex(m, x3, y3, z3).setColor(r, g, b, a).setUv(1, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0x00F000F0).setNormal(nx, ny, nz);
     }
 }

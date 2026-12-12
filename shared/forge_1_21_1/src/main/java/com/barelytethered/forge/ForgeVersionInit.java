@@ -112,7 +112,14 @@ public final class ForgeVersionInit {
             }
         });
         MinecraftForge.EVENT_BUS.addListener((PlayerInteractEvent.RightClickBlock e) -> {
-            if (e.getEntity() instanceof ServerPlayer sp && e.getLevel() instanceof ServerLevel sl) {
+            if (e.getLevel().isClientSide()) {
+                InteractionResult res = com.barelytethered.client.TetherClientHandlers.onRightClickBlock(
+                        e.getEntity(), e.getLevel(), e.getPos(), e.getItemStack());
+                if (res != InteractionResult.PASS) {
+                    e.setCanceled(true);
+                    e.setCancellationResult(res);
+                }
+            } else if (e.getEntity() instanceof ServerPlayer sp && e.getLevel() instanceof ServerLevel sl) {
                 InteractionResult res = TetherServerHandlers.onRightClickBlock(
                         sp, sl, e.getPos(), e.getHand(), e.getItemStack());
                 if (res != InteractionResult.PASS) {

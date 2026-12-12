@@ -9,8 +9,13 @@ public class TetherSettingsScreen extends AbstractV26TetherSettingsScreen {
     }
 
     @Override
+    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    }
+
+    @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        renderTether(graphics, mouseX, mouseY);
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
-        renderTether(graphics);
+        renderUpgradeIcons(graphics);
     }
 }

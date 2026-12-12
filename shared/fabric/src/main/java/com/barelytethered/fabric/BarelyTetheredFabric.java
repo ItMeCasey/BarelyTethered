@@ -2,7 +2,6 @@ package com.barelytethered.fabric;
 
 import com.barelytethered.core.TetherUpgradeType;
 import com.barelytethered.item.TetherCardItem;
-import com.barelytethered.item.TetherFrameItem;
 import com.barelytethered.item.TetherUpgradeItem;
 import com.barelytethered.platform.BarelyTetheredRegistries;
 import com.barelytethered.platform.PlatformBridge;
@@ -27,7 +26,6 @@ public class BarelyTetheredFabric implements ModInitializer {
         PlatformBridge.Holder.init(new FabricPlatformBridge());
         BarelyTetheredFabricConfig.load();
 
-        Item frame = FabricVersionInit.registerItem("tether_frame", new TetherFrameItem(new Item.Properties()));
         Item card = FabricVersionInit.registerItem("tether_card", new TetherCardItem(new Item.Properties()));
         Item dimUpg = FabricVersionInit.registerItem("dimensional_upgrade",
                 new TetherUpgradeItem(new Item.Properties(), TetherUpgradeType.DIMENSIONAL));
@@ -38,15 +36,13 @@ public class BarelyTetheredFabric implements ModInitializer {
         Item chkUpg = FabricVersionInit.registerItem("chunk_loader_upgrade",
                 new TetherUpgradeItem(new Item.Properties(), TetherUpgradeType.CHUNK_LOADER));
 
-        BarelyTetheredRegistries.TETHER_FRAME = () -> frame;
         BarelyTetheredRegistries.TETHER_CARD = () -> card;
         BarelyTetheredRegistries.DIMENSIONAL_UPGRADE = () -> dimUpg;
         BarelyTetheredRegistries.SPEED_UPGRADE = () -> spdUpg;
         BarelyTetheredRegistries.FILTER_UPGRADE = () -> fltUpg;
         BarelyTetheredRegistries.CHUNK_LOADER_UPGRADE = () -> chkUpg;
 
-        FabricVersionInit.registerCreativeTab("main", () -> new ItemStack(frame), output -> {
-            output.accept(frame);
+        FabricVersionInit.registerCreativeTab("main", () -> new ItemStack(card), output -> {
             output.accept(card);
             output.accept(dimUpg);
             output.accept(spdUpg);
@@ -65,6 +61,10 @@ public class BarelyTetheredFabric implements ModInitializer {
             }
         });
         UseBlockCallback.EVENT.register((player, level, hand, hitResult) -> {
+            if (level.isClientSide()) {
+                return com.barelytethered.client.TetherClientHandlers.onRightClickBlock(
+                        player, level, hitResult.getBlockPos(), player.getItemInHand(hand));
+            }
             if (player instanceof ServerPlayer sp && level instanceof ServerLevel sl) {
                 return TetherServerHandlers.onRightClickBlock(
                         sp, sl, hitResult.getBlockPos(), hand, player.getItemInHand(hand));

@@ -31,13 +31,14 @@ public abstract class AbstractTetherCardItem extends Item {
         BlockPos pos = context.getClickedPos();
         String dim = VersionBridge.get().getDimensionId(level);
         if (level.isClientSide()) {
+            if (context.getPlayer() != null && context.getPlayer().isShiftKeyDown()) {
+                return InteractionResult.SUCCESS;
+            }
             if (ClientTetherCache.getNode(dim, pos) != null) {
                 PlatformBridge.get().openTetherSettingsScreen(pos, dim);
                 return InteractionResult.SUCCESS;
             }
-            return context.getPlayer() != null && context.getPlayer().isShiftKeyDown()
-                    ? InteractionResult.SUCCESS
-                    : InteractionResult.PASS;
+            return InteractionResult.PASS;
         }
         if (context.getPlayer() instanceof ServerPlayer player && level instanceof ServerLevel serverLevel) {
             return TetherServerHandlers.onRightClickBlock(player, serverLevel, pos, context.getHand(), context.getItemInHand());

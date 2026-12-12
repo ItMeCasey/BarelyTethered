@@ -3,7 +3,6 @@ package com.barelytethered.forge;
 import com.barelytethered.BarelyTetheredMod;
 import com.barelytethered.core.TetherUpgradeType;
 import com.barelytethered.item.TetherCardItem;
-import com.barelytethered.item.TetherFrameItem;
 import com.barelytethered.item.TetherUpgradeItem;
 import com.barelytethered.platform.BarelyTetheredRegistries;
 import com.barelytethered.platform.PlatformBridge;
@@ -21,8 +20,6 @@ public class BarelyTetheredForge {
     public static final DeferredRegister<Item> ITEMS =
             DeferredRegister.create(ForgeRegistries.ITEMS, BarelyTetheredMod.MOD_ID);
 
-    public static final RegistryObject<Item> TETHER_FRAME = ITEMS.register("tether_frame",
-            () -> new TetherFrameItem(new Item.Properties()));
     public static final RegistryObject<Item> TETHER_CARD = ITEMS.register("tether_card",
             () -> new TetherCardItem(new Item.Properties()));
     public static final RegistryObject<Item> DIMENSIONAL_UPGRADE = ITEMS.register("dimensional_upgrade",
@@ -38,7 +35,6 @@ public class BarelyTetheredForge {
         ForgeVersionInit.init();
         PlatformBridge.Holder.init(new ForgePlatformBridge());
 
-        BarelyTetheredRegistries.TETHER_FRAME = TETHER_FRAME;
         BarelyTetheredRegistries.TETHER_CARD = TETHER_CARD;
         BarelyTetheredRegistries.DIMENSIONAL_UPGRADE = DIMENSIONAL_UPGRADE;
         BarelyTetheredRegistries.SPEED_UPGRADE = SPEED_UPGRADE;
@@ -46,8 +42,7 @@ public class BarelyTetheredForge {
         BarelyTetheredRegistries.CHUNK_LOADER_UPGRADE = CHUNK_LOADER_UPGRADE;
 
         ForgeVersionInit.registerAll(context, ITEMS);
-        ForgeVersionInit.registerCreativeTab(context, "main", () -> new ItemStack(TETHER_FRAME.get()), output -> {
-            output.accept(TETHER_FRAME.get());
+        ForgeVersionInit.registerCreativeTab(context, "main", () -> new ItemStack(TETHER_CARD.get()), output -> {
             output.accept(TETHER_CARD.get());
             output.accept(DIMENSIONAL_UPGRADE.get());
             output.accept(SPEED_UPGRADE.get());

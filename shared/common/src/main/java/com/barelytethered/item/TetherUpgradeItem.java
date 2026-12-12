@@ -27,7 +27,9 @@ public class TetherUpgradeItem extends Item {
     @Override
     public InteractionResult useOn(UseOnContext context) {
         if (context.getLevel().isClientSide()) {
-            return InteractionResult.SUCCESS;
+            return (context.getPlayer() != null && context.getPlayer().isShiftKeyDown())
+                    ? InteractionResult.SUCCESS
+                    : InteractionResult.PASS;
         }
         if (context.getPlayer() instanceof ServerPlayer player && context.getLevel() instanceof ServerLevel serverLevel) {
             return TetherServerHandlers.onRightClickBlock(

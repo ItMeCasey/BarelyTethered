@@ -139,6 +139,16 @@ public final class TetherWorldSavedData {
             o.addProperty("fluidMode", node.fluidMode().id());
             o.addProperty("energyMode", node.energyMode().id());
             o.addProperty("redstoneMode", node.redstoneMode().id());
+            JsonArray smArr = new JsonArray();
+            TetherMode[][] sm = node.copySideModes();
+            for (int s = 0; s < 6; s++) {
+                JsonArray row = new JsonArray();
+                for (int c = 0; c < 4; c++) {
+                    row.add(sm[s][c].id());
+                }
+                smArr.add(row);
+            }
+            o.add("sideModes", smArr);
             o.addProperty("redstoneCondition", node.redstoneCondition().id());
             o.addProperty("redstoneChannel", node.redstoneChannel());
             o.addProperty("priority", node.priority());
@@ -209,6 +219,17 @@ public final class TetherWorldSavedData {
                     node.setFluidMode(TetherMode.fromId(o.get("fluidMode").getAsString()));
                     node.setEnergyMode(TetherMode.fromId(o.get("energyMode").getAsString()));
                     node.setRedstoneMode(TetherMode.fromId(o.get("redstoneMode").getAsString()));
+                    if (o.has("sideModes")) {
+                        JsonArray smArr = o.getAsJsonArray("sideModes");
+                        TetherMode[][] sm = new TetherMode[6][4];
+                        for (int s = 0; s < Math.min(6, smArr.size()); s++) {
+                            JsonArray row = smArr.get(s).getAsJsonArray();
+                            for (int c = 0; c < Math.min(4, row.size()); c++) {
+                                sm[s][c] = TetherMode.fromId(row.get(c).getAsString());
+                            }
+                        }
+                        node.setSideModes(sm);
+                    }
                     node.setRedstoneCondition(RedstoneCondition.fromId(o.get("redstoneCondition").getAsString()));
                     node.setRedstoneChannel(o.get("redstoneChannel").getAsInt());
                     node.setPriority(o.get("priority").getAsInt());
