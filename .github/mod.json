@@ -1,0 +1,17 @@
+{
+  "id": "barelytethered",
+  "name": "Barely Tethered",
+  "curseforge": {
+    "project_id": 1869992
+  },
+  "single": {
+    "java": [
+      21,
+      25
+    ],
+    "tasks": [
+      ":core:test",
+      "buildReleaseJars"
+    ]
+  }
+}
