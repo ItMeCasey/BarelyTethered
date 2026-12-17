@@ -1,5 +1,7 @@
 # Barely Tethered
 
+[![Discord](https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white)](https://discord.gg/SVTxTvAJaa)
+
 ![Barely Tethered](branding/banners/banner.png)
 
 **Non-invasive block tethering across worlds and dimensions — no wrapper blocks, no broken machine GUIs.**

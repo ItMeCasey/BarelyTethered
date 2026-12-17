@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
+  - name: No GitHub account? Report on Discord
+    url: https://discord.gg/SVTxTvAJaa
+    about: Post it in the mod's Discord channels instead.
   - name: Barely Tethered Wiki
     url: https://itmecasey.com/wiki/barelytethered/
     about: Tether frames, named networks, transfer channels, upgrades, and native config docs.
