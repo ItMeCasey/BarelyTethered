@@ -1,5 +1,7 @@
 ![Barely Tethered](https://raw.githubusercontent.com/ItMeCasey/BarelyTethered/main/branding/banners/banner.png)
 
+[![Discord](https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white)](https://discord.gg/SVTxTvAJaa) [![Wiki](https://img.shields.io/badge/Wiki-Read-2ea44f)](https://itmecasey.com/wiki/barelytethered/)
+
 **Non-invasive block tethering across worlds and dimensions — no wrapper blocks, no broken machine GUIs.**
 
 Attach a glowing **Tether Frame** overlay directly onto any chest, furnace, tank, battery, or modded machine. Normal clicks still open the machine's native GUI, while right-clicking with a **Tethering Card** opens your Tether Settings!
