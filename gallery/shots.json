@@ -1,0 +1,151 @@
+{
+  "name": "Barely Tethered",
+  "jar": "build/libs/BarelyTethered-neoforge-1.21.1-*.jar",
+  "preset": "homestead",
+  "setup": [
+    {
+      "cmd": "gamerule doDaylightCycle false"
+    },
+    {
+      "cmd": "gamerule doWeatherCycle false"
+    },
+    {
+      "cmd": "gamerule doMobSpawning false"
+    },
+    {
+      "cmd": "gamerule announceAdvancements false"
+    },
+    {
+      "cmd": "time set 4200"
+    },
+    {
+      "cmd": "weather clear"
+    },
+    {
+      "cmd": "kill @e[type=!player]"
+    },
+    {
+      "cmd": "clear @s"
+    },
+    {
+      "cmd": "fill -3 -60 -5 3 -58 -3 minecraft:air"
+    },
+    {
+      "cmd": "setblock 1 -60 -4 minecraft:spruce_planks"
+    },
+    {
+      "cmd": "setblock 1 -59 -4 minecraft:chest[facing=north]"
+    },
+    {
+      "cmd": "setblock -1 -60 -4 minecraft:spruce_planks"
+    },
+    {
+      "cmd": "setblock -1 -59 -4 minecraft:furnace[facing=north]"
+    },
+    {
+      "cmd": "item replace entity @s hotbar.0 with barelytethered:tether_card"
+    },
+    {
+      "hud": true
+    },
+    {
+      "cmd": "tp @s 0.5 -60 -7 -16 1"
+    },
+    {
+      "gui_scale": 3
+    },
+    {
+      "wait": 60
+    }
+  ],
+  "shots": [
+    {
+      "file": "tethered_demo.gif",
+      "record": "demo",
+      "title": "Tether anything",
+      "description": "Sneak-click a chest or machine with the card to frame it, then click it to choose what it sends and receives.",
+      "zoom": 1.0,
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "steps": [
+        {
+          "record": "demo"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "hold": "key.sneak"
+        },
+        {
+          "wait": 6
+        },
+        {
+          "press": "key.use"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "release": "key.sneak"
+        },
+        {
+          "wait": 4
+        },
+        {
+          "pan": {
+            "yaw": 30,
+            "ticks": 12
+          }
+        },
+        {
+          "wait": 6
+        },
+        {
+          "hold": "key.sneak"
+        },
+        {
+          "wait": 6
+        },
+        {
+          "press": "key.use"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "release": "key.sneak"
+        },
+        {
+          "wait": 6
+        },
+        {
+          "pan": {
+            "yaw": -30,
+            "ticks": 12
+          }
+        },
+        {
+          "wait": 8
+        },
+        {
+          "press": "key.use"
+        },
+        {
+          "wait": 38
+        },
+        {
+          "record": null
+        },
+        {
+          "close": true
+        },
+        {
+          "wait": 5
+        }
+      ]
+    }
+  ]
+}
