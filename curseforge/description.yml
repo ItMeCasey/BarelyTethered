@@ -1,0 +1,48 @@
+folder: BarelyTethered
+name: Barely Tethered
+discord: https://discord.gg/SVTxTvAJaa
+wiki: https://itmecasey.com/wiki/barelytethered/
+summary: Move items, fluids, power and redstone between blocks wirelessly, even across dimensions.
+intro: Attach a Tether Frame to any chest, tank, battery or machine. It is an overlay, so the block underneath keeps working exactly
+  as before and a normal click still opens its screen.
+sections:
+- header: usage
+  title: How it works
+  text: '1. Craft a Tether Frame and right-click a block to attach it.
+
+    2. Right-click the air with a Tethering Card to create or pick a network.
+
+    3. Right-click a tethered block with the card to choose what it sends and receives.'
+- header: features
+  title: Features
+  text: '- **Four channels:** items, fluids, power and redstone, each set to import, export, both or off.
+
+    - **Networks** that are private, shared with your team or public.
+
+    - **Face and priority** control for every tethered block.
+
+    - **Filters:** drag items into ghost slots, or type a tag or fluid ID.'
+- header: upgrades
+  title: Upgrades
+  text: '- **Dimensional:** any range, any dimension.
+
+    - **Speed:** 4x throughput.
+
+    - **Filter:** whitelist or blacklist.
+
+    - **Chunk Loader:** keeps the block loaded while it is working.'
+- header: config
+  title: Settings
+  text: Range, transfer rates, network and chunk-loader limits and overlay opacity are all configurable.
+faq:
+- - Does it need to be on the server?
+  - Yes, on the server and on every client.
+- - Does it work with modded machines?
+  - Yes. It never replaces the block it is attached to.
+- - Can I use it in my modpack?
+  - Yes.
+series: Barely
+related:
+- BarelyPipes
+- BarelyStorage
+- BarelyPowered
