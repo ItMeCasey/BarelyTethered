@@ -1,37 +1,43 @@
 ![Barely Tethered](https://raw.githubusercontent.com/ItMeCasey/BarelyTethered/main/branding/banners/banner.png)
 
-[![Discord](https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white)](https://discord.gg/SVTxTvAJaa) [![Wiki](https://img.shields.io/badge/Wiki-Read-2ea44f)](https://itmecasey.com/wiki/barelytethered/)
+[![Discord](https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white)](https://discord.gg/SVTxTvAJaa) [![Wiki](https://img.shields.io/badge/Wiki-Read-2ea44f)](https://itmecasey.com/wiki/barelytethered/) [![GitHub](https://img.shields.io/badge/GitHub-Source-181717?logo=github&logoColor=white)](https://github.com/ItMeCasey/BarelyTethered)
 
-**Non-invasive block tethering across worlds and dimensions — no wrapper blocks, no broken machine GUIs.**
+**Move items, fluids, power and redstone between blocks wirelessly, even across dimensions.**
 
-Attach a glowing **Tether Frame** overlay directly onto any chest, furnace, tank, battery, or modded machine. Normal clicks still open the machine's native GUI, while right-clicking with a **Tethering Card** opens your Tether Settings!
+Attach a Tether Frame to any chest, tank, battery or machine. It is an overlay, so the block underneath keeps working exactly as before and a normal click still opens its screen.
+
+![How it works](https://raw.githubusercontent.com/ItMeCasey/BarelyTethered/main/branding/banners/h_usage.png)
+
+1. Craft a Tether Frame and right-click a block to attach it.
+2. Right-click the air with a Tethering Card to create or pick a network.
+3. Right-click a tethered block with the card to choose what it sends and receives.
 
 ![Features](https://raw.githubusercontent.com/ItMeCasey/BarelyTethered/main/branding/banners/h_features.png)
 
-- **True Overlay Architecture**: Never replaces or wraps the host block. Every vanilla and modded BlockEntity, native GUI, and redstone behavior remains 100% intact.
-- **Named Networks**: Create, rename, color-code, and share networks (**Private**, **Team**, or **Public**) directly from the Tethering Card's Network Manager GUI.
-- **4 Transfer Channels**: Independent **Import / Export / Both / Disabled** controls for **Items**, **Fluids**, **Power (FE)**, and **Channel-Based Redstone**, plus selectable **Target Face** (`All`, `Up`, `Down`, `North`, `South`, `East`, `West`) and **Priority**.
-- **Ghost Item Filters (BEI / JEI / EMI)**: Drag items directly from BEI, JEI, or EMI into 8 visual Ghost Filter Slots, or type `#tags` (e.g. `#c:ingots`) and fluid IDs.
+- **Four channels:** items, fluids, power and redstone, each set to import, export, both or off.
+- **Networks** that are private, shared with your team or public.
+- **Face and priority** control for every tethered block.
+- **Filters:** drag items into ghost slots, or type a tag or fluid ID.
 
 ![Upgrades](https://raw.githubusercontent.com/ItMeCasey/BarelyTethered/main/branding/banners/h_upgrades.png)
 
-- **Dimensional Upgrade**: Unlocks cross-dimension and unlimited-range tethering.
-- **Speed Upgrade**: 4× transfer throughput and 2-tick operation interval.
-- **Filter Upgrade**: Enables Whitelist / Blacklist item, fluid, and `#tag` filtering.
-- **Chunk-Loader Upgrade**: Keeps the tethered block's chunk force-loaded while active.
+- **Dimensional:** any range, any dimension.
+- **Speed:** 4x throughput.
+- **Filter:** whitelist or blacklist.
+- **Chunk Loader:** keeps the block loaded while it is working.
 
-![How It Works](https://raw.githubusercontent.com/ItMeCasey/BarelyTethered/main/branding/banners/h_usage.png)
+![Settings](https://raw.githubusercontent.com/ItMeCasey/BarelyTethered/main/branding/banners/h_config.png)
 
-1. Craft a **Tether Frame** and right-click any block to attach the glowing overlay.
-2. Right-click the air with a **Tethering Card** to create or select a network.
-3. Right-click any tethered block with your **Tethering Card** to configure channels, face, priority, redstone gating, and filters.
-4. Normal empty-hand or tool right-clicks pass straight through to the underlying machine!
-
-![Configuration](https://raw.githubusercontent.com/ItMeCasey/BarelyTethered/main/branding/banners/h_config.png)
-
-Uses each loader's native config system (`ModConfigSpec` on NeoForge, `ForgeConfigSpec` on Forge, `barelytethered.properties` on Fabric) to tune range, transfer rates, tick intervals, network/chunk-loader limits, and overlay opacity.
+Range, transfer rates, network and chunk-loader limits and overlay opacity are all configurable.
 
 ![FAQ](https://raw.githubusercontent.com/ItMeCasey/BarelyTethered/main/branding/banners/h_faq.png)
 
-- **Wiki & Documentation**: https://itmecasey.com/wiki/barelytethered/
-- **Source & Issues**: https://github.com/ItMeCasey/BarelyTethered
+**Does it need to be on the server?** Yes, on the server and on every client.
+
+**Does it work with modded machines?** Yes. It never replaces the block it is attached to.
+
+**Can I use it in my modpack?** Yes.
+
+![More Barely mods](https://raw.githubusercontent.com/ItMeCasey/BarelyTethered/main/branding/banners/h_more.png)
+
+<a href="https://www.curseforge.com/minecraft/mc-mods/barely-pipes"><img src="https://raw.githubusercontent.com/ItMeCasey/BarelyPipes/main/branding/thumbnail/thumbnail.png" alt="Barely Pipes" width="230"></a>&nbsp;&nbsp;&nbsp;<a href="https://www.curseforge.com/minecraft/mc-mods/barelystorage"><img src="https://raw.githubusercontent.com/ItMeCasey/BarelyStorage/main/branding/thumbnail/thumbnail.png" alt="Barely Storage" width="230"></a>&nbsp;&nbsp;&nbsp;<a href="https://www.curseforge.com/minecraft/mc-mods/barely-powered"><img src="https://raw.githubusercontent.com/ItMeCasey/BarelyPowered/main/branding/thumbnail/thumbnail.png" alt="Barely Powered" width="230"></a>
