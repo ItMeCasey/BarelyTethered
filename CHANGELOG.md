@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026.12.4
+
+- Fixed: on Forge 1.21.1, a dedicated server crashed while loading the mod.
+
 ## 2026.12.3
 
 - Fixed: the combined jars did not work on most Minecraft versions. There is now one jar for each mod loader and Minecraft version.

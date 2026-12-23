@@ -6,7 +6,6 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
 
-def modVersion = property('mod_version') as String
 def releaseName = ext.releaseName as String
 evaluationDependsOn(':core')
 def coreJar = project(':core').tasks.named('jar')
@@ -33,6 +32,8 @@ subprojects.findAll { it.path.startsWith(':versions:') }.sort { it.name }.each {
     def source = loader == 'fabric' && build.tasks.findByName('remapJar') != null ? 'remapJar'
             : loader == 'forge' && (mc.startsWith('1.19') || mc.startsWith('1.20')) ? 'reobfJar' : 'jar'
     def versionJar = build.tasks.named(source)
+    // a module's own gradle.properties may carry a newer mod_version than the root
+    def jarVersion = build.version.toString()
     def packMeta = null
     if (loader == 'forge') {
         def formats = packFormats[mc]
@@ -46,7 +47,7 @@ subprojects.findAll { it.path.startsWith(':versions:') }.sort { it.name }.each {
         dependsOn versionJar, coreJar
         def input = versionJar.flatMap { it.archiveFile }
         def core = coreJar.flatMap { it.archiveFile }
-        def output = layout.buildDirectory.file("release/${releaseName}-${loader}-${mc}-${modVersion}.jar")
+        def output = layout.buildDirectory.file("release/${releaseName}-${loader}-${mc}-${jarVersion}.jar")
         inputs.files input, core
         inputs.property 'packMeta', packMeta ?: ''
         inputs.property 'range', loader == 'fabric' ? fabricRange : forgeRange
