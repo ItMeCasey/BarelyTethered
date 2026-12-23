@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026.12.5
+
+- Fixed: on NeoForge 1.21.1, a dedicated server crashed while loading the mod.
+
 ## 2026.12.4
 
 - Fixed: on Forge 1.21.1, a dedicated server crashed while loading the mod.

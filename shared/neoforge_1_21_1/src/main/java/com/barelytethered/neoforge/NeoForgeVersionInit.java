@@ -1,13 +1,10 @@
 package com.barelytethered.neoforge;
 
 import com.barelytethered.client.ClientTetherCache;
-import com.barelytethered.client.NetworkManagerScreen;
 import com.barelytethered.client.TetherFrameRenderer121;
-import com.barelytethered.client.TetherSettingsScreen;
 import com.barelytethered.platform.VersionBridge;
 import com.barelytethered.platform.VersionBridgeImpl;
 import com.barelytethered.world.TetherServerHandlers;
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -49,11 +46,11 @@ public final class NeoForgeVersionInit {
     }
 
     public static void openTetherSettingsScreen(BlockPos pos, String dimensionId) {
-        Minecraft.getInstance().setScreen(new TetherSettingsScreen(pos, dimensionId));
+        NeoForgeClientScreens.openTetherSettings(pos, dimensionId);
     }
 
     public static void openNetworkManagerScreen(ItemStack cardStack) {
-        Minecraft.getInstance().setScreen(new NetworkManagerScreen(cardStack));
+        NeoForgeClientScreens.openNetworkManager(cardStack);
     }
 
     public static int transferItems(ServerLevel srcLevel, BlockPos srcPos, Direction srcFace,

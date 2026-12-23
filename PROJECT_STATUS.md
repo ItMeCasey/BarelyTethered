@@ -1,7 +1,7 @@
 # Project Status
 <!-- status-format: 1 -->
 Updated: 2026-12-23
-Summary: A Forge 1.21.1 dedicated server crash is fixed in source (2026.12.4), released.
+Summary: The dedicated server crash is fixed in source for NeoForge 1.21.1 (2026.12.5), not yet released.
 Spend: none
 
 ## Released
@@ -17,3 +17,7 @@ Spend: none
 ## Forge 1.21.1 server startup
 - [x] Dedicated server crash fixed; the Forge development server starts (w:2)
 - [x] Release Forge 1.21.1 2026.12.4 (CurseForge Release, GitHub Latest) (w:1)
+
+## NeoForge 1.21.1 2026.12.5 server startup
+- [~] Dedicated server crash fixed; every changed build starts the development server (w:3)
+- [ ] Release 2026.12.5, waiting for Casey's OK (w:2)
