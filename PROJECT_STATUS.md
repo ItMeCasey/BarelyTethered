@@ -1,7 +1,7 @@
 # Project Status
 <!-- status-format: 1 -->
 Updated: 2026-12-23
-Summary: A Forge 1.21.1 dedicated server crash is fixed in source (2026.12.4), not yet released.
+Summary: A Forge 1.21.1 dedicated server crash is fixed in source (2026.12.4), released.
 Spend: none
 
 ## Released
@@ -16,4 +16,4 @@ Spend: none
 
 ## Forge 1.21.1 server startup
 - [x] Dedicated server crash fixed; the Forge development server starts (w:2)
-- [ ] Release Forge 1.21.1 2026.12.4, waiting for Casey's OK (w:1)
+- [x] Release Forge 1.21.1 2026.12.4 (CurseForge Release, GitHub Latest) (w:1)
