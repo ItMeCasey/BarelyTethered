@@ -34,6 +34,27 @@ public final class TetherServerHandlers {
         ShowcaseWorldBuilder.maybeBuild(player);
     }
 
+    private static final int MAX_TEAM_MEMBERS = 100;
+
+    /** The screens keep names short; a modified client does not have to. */
+    private static String limited(String text, int max) {
+        return text.length() <= max ? text : text.substring(0, max);
+    }
+
+    /** Removes the tethers whose block is gone without a player breaking it: explosions, commands, other machines. */
+    static void removeOrphans(MinecraftServer server, TetherWorldSavedData data) {
+        for (TetherNode node : java.util.List.copyOf(data.nodes().values())) {
+            ServerLevel level = VersionBridge.get().getServerLevel(server, node.dimension());
+            BlockPos pos = new BlockPos(node.x(), node.y(), node.z());
+            if (level != null && level.isLoaded(pos)) {
+                var state = level.getBlockState(pos);
+                if (state.isAir() || state.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock) {
+                    onBlockBroken(level, pos);
+                }
+            }
+        }
+    }
+
     public static void onBlockBroken(ServerLevel level, BlockPos pos) {
         MinecraftServer server = level.getServer();
         if (server == null) {
@@ -181,7 +202,7 @@ public final class TetherServerHandlers {
 
         switch (payload.action()) {
             case CREATE -> {
-                TetherNetwork created = data.createNetwork(payload.textArg(), playerUuid, playerName, NetworkVisibility.PRIVATE);
+                TetherNetwork created = data.createNetwork(limited(payload.textArg(), 32), playerUuid, playerName, NetworkVisibility.PRIVATE);
                 if (created != null) {
                     setCardNetwork(player, payload.mainHand(), created.id());
                 }
@@ -189,7 +210,7 @@ public final class TetherServerHandlers {
             case RENAME -> {
                 TetherNetwork net = data.networks().get(payload.networkId());
                 if (net != null && net.ownerUuid().equals(playerUuid)) {
-                    net.setName(payload.textArg());
+                    net.setName(limited(payload.textArg(), 32));
                     data.markDirty();
                 }
             }
@@ -230,9 +251,11 @@ public final class TetherServerHandlers {
                 TetherNetwork net = data.networks().get(payload.networkId());
                 if (net != null && net.ownerUuid().equals(playerUuid)) {
                     ServerPlayer target = server.getPlayerList().getPlayerByName(payload.textArg());
-                    String memberId = target != null ? target.getStringUUID() : payload.textArg().trim();
-                    net.addTeamMember(memberId);
-                    data.markDirty();
+                    String memberId = target != null ? target.getStringUUID() : limited(payload.textArg().trim(), 36);
+                    if (!memberId.isEmpty() && net.teamMembers().size() < MAX_TEAM_MEMBERS) {
+                        net.addTeamMember(memberId);
+                        data.markDirty();
+                    }
                 }
             }
             case REMOVE_TEAM_MEMBER -> {

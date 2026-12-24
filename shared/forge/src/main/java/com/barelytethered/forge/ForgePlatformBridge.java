@@ -77,8 +77,15 @@ public class ForgePlatformBridge implements PlatformBridge {
             int accepted = simulated.getCount() - remainder.getCount();
             if (accepted > 0) {
                 ItemStack pulled = src.extractItem(slot, accepted, false);
-                ItemHandlerHelper.insertItemStacked(dst, pulled, false);
-                moved += pulled.getCount();
+                int count = pulled.getCount();
+                ItemStack refused = ItemHandlerHelper.insertItemStacked(dst, pulled, false);
+                moved += count - refused.getCount();
+                if (!refused.isEmpty()) {
+                    // it took less than it said it would: put the rest back
+                    ItemStack left = ItemHandlerHelper.insertItemStacked(src, refused, false);
+                    if (!left.isEmpty()) net.minecraft.world.level.block.Block.popResource(srcLevel, srcPos, left);
+                    break;
+                }
             }
         }
         return moved;
@@ -104,7 +111,11 @@ public class ForgePlatformBridge implements PlatformBridge {
         int filledSim = dst.fill(drainedSim, IFluidHandler.FluidAction.SIMULATE);
         if (filledSim <= 0) return 0;
         FluidStack drained = src.drain(filledSim, IFluidHandler.FluidAction.EXECUTE);
-        return dst.fill(drained, IFluidHandler.FluidAction.EXECUTE);
+        int filled = dst.fill(drained.copy(), IFluidHandler.FluidAction.EXECUTE);
+        if (filled < drained.getAmount()) {
+            src.fill(new FluidStack(drained, drained.getAmount() - filled), IFluidHandler.FluidAction.EXECUTE);
+        }
+        return filled;
     }
 
     @Override
@@ -124,6 +135,10 @@ public class ForgePlatformBridge implements PlatformBridge {
         int receivedSim = dst.receiveEnergy(extractedSim, true);
         if (receivedSim <= 0) return 0;
         int extracted = src.extractEnergy(receivedSim, false);
-        return dst.receiveEnergy(extracted, false);
+        int received = dst.receiveEnergy(extracted, false);
+        if (received < extracted) {
+            src.receiveEnergy(extracted - received, false);
+        }
+        return received;
     }
 }

@@ -15,7 +15,6 @@ import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.fabricmc.fabric.api.transfer.v1.storage.StorageUtil;
-import net.fabricmc.fabric.api.transfer.v1.storage.StorageView;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -71,30 +70,11 @@ public class FabricPlatformBridge implements PlatformBridge {
         Storage<ItemVariant> dst = ItemStorage.SIDED.find(dstLevel, dstPos, dstFace);
         if (src == null || dst == null) return 0;
 
-        long moved = 0;
         try (Transaction tx = Transaction.openOuter()) {
-            for (StorageView<ItemVariant> view : src) {
-                if (view.isResourceBlank() || view.getAmount() <= 0) continue;
-                ItemVariant variant = view.getResource();
-                if (!filter.test(variant.toStack())) continue;
-                long want = Math.min(maxItems - moved, view.getAmount());
-                if (want <= 0) break;
-                long pulled = view.extract(variant, want, tx);
-                if (pulled > 0) {
-                    long inserted = dst.insert(variant, pulled, tx);
-                    if (inserted < pulled) {
-                        // Rollback partial by aborting or only moving what fits
-                        long exact = StorageUtil.move(src, dst, v -> v.equals(variant), inserted, tx);
-                        moved += exact;
-                    } else {
-                        moved += inserted;
-                    }
-                }
-                if (moved >= maxItems) break;
-            }
+            long moved = StorageUtil.move(src, dst, v -> filter.test(v.toStack()), maxItems, tx);
             tx.commit();
+            return (int) moved;
         }
-        return (int) moved;
     }
 
     @Override

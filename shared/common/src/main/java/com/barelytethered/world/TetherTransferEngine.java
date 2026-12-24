@@ -6,9 +6,12 @@ import com.barelytethered.platform.PlatformBridge;
 import com.barelytethered.platform.VersionBridge;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 
 import java.util.*;
 import java.util.function.Predicate;
@@ -40,11 +43,15 @@ public final class TetherTransferEngine {
             reconcileChunkLoaders(server, data, desiredChunks);
         }
 
-        // 2. Evaluate channel redstone every 2 ticks
-        Map<String, Boolean> risingEdges = new HashMap<>();
-        if (tickCounter % 2 == 0) {
-            evaluateRedstoneChannels(server, data, risingEdges);
+        if (tickCounter % 20 == 0) {
+            TetherServerHandlers.removeOrphans(server, data);
         }
+
+        // 2. Evaluate channel redstone every 2 ticks
+        if (tickCounter % 2 == 0) {
+            evaluateRedstoneChannels(server, data);
+        }
+        Set<String> usedPulses = new HashSet<>();
 
         // 3. Group nodes by network
         Map<String, List<TetherNode>> byNetwork = new HashMap<>();
@@ -77,7 +84,7 @@ public final class TetherTransferEngine {
                 if (!srcLevel.isLoaded(srcPos)) {
                     continue;
                 }
-                if (!isRedstoneAllowed(srcLevel, srcPos, src, data, risingEdges)) {
+                if (!isRedstoneAllowed(srcLevel, srcPos, src, data)) {
                     continue;
                 }
 
@@ -101,9 +108,13 @@ public final class TetherTransferEngine {
                     if (!dstLevel.isLoaded(dstPos)) {
                         continue;
                     }
-                    if (!isRedstoneAllowed(dstLevel, dstPos, dst, data, risingEdges)) {
+                    if (!isRedstoneAllowed(dstLevel, dstPos, dst, data)) {
                         continue;
                     }
+
+                    // kept until a transfer runs, which happens less often than the signal is read
+                    usedPulses.add(src.posKey());
+                    usedPulses.add(dst.posKey());
 
                     if (wantItems && dst.itemMode().canImport()) {
                         int remaining = TetherLogic.effectiveItemRate(src, dst, BarelyTetheredMod.CONFIG);
@@ -130,9 +141,11 @@ public final class TetherTransferEngine {
 
                     if (wantFluids && dst.fluidMode().canImport()) {
                         int remaining = TetherLogic.effectiveFluidRate(src, dst, BarelyTetheredMod.CONFIG);
-                        Predicate<String> fluidFilter = fluidId ->
-                                TetherLogic.matchesFilter(src, fluidId, Set.of())
-                                        && TetherLogic.matchesFilter(dst, fluidId, Set.of());
+                        Predicate<String> fluidFilter = fluidId -> {
+                            Set<String> tags = fluidTags(fluidId);
+                            return TetherLogic.matchesFilter(src, fluidId, tags)
+                                    && TetherLogic.matchesFilter(dst, fluidId, tags);
+                        };
                         for (TetherFace srcSide : TetherNode.SIDES) {
                             if (remaining <= 0) break;
                             if (!src.fluidMode(srcSide).canExport()) continue;
@@ -167,6 +180,7 @@ public final class TetherTransferEngine {
                 }
             }
         }
+        data.pendingPulses().removeAll(usedPulses);
     }
 
     private static Set<String> computeDesiredForcedChunks(TetherWorldSavedData data) {
@@ -207,6 +221,7 @@ public final class TetherTransferEngine {
                 current.add(newKey);
             }
         }
+        data.markDirty();
     }
 
     private static void setChunkForcedByKey(MinecraftServer server, String key, boolean forced) {
@@ -230,7 +245,7 @@ public final class TetherTransferEngine {
         }
     }
 
-    private static void evaluateRedstoneChannels(MinecraftServer server, TetherWorldSavedData data, Map<String, Boolean> risingEdges) {
+    private static void evaluateRedstoneChannels(MinecraftServer server, TetherWorldSavedData data) {
         Map<String, Integer> nextSignals = new HashMap<>();
         for (TetherNode node : data.nodes().values()) {
             if (!node.isActive()) {
@@ -244,12 +259,12 @@ public final class TetherTransferEngine {
             if (!level.isLoaded(pos)) {
                 continue;
             }
-            int localSig = level.getBestNeighborSignal(pos);
+            int localSig = neighborSignal(level, pos);
             boolean highNow = localSig > 0;
             boolean wasHigh = data.prevLocalSignals().getOrDefault(node.posKey(), false);
             data.prevLocalSignals().put(node.posKey(), highNow);
-            if (highNow && !wasHigh) {
-                risingEdges.put(node.posKey(), true);
+            if (highNow && !wasHigh && node.redstoneCondition() == RedstoneCondition.PULSE) {
+                data.pendingPulses().add(node.posKey());
             }
 
             if (node.redstoneMode().canImport() && !node.networkId().isEmpty()) {
@@ -261,15 +276,35 @@ public final class TetherTransferEngine {
         data.redstoneSignals().putAll(nextSignals);
     }
 
+    /** Like getBestNeighborSignal, without loading the chunk next door. */
+    private static int neighborSignal(ServerLevel level, BlockPos pos) {
+        int best = 0;
+        for (Direction side : Direction.values()) {
+            BlockPos next = pos.relative(side);
+            if (best < 15 && level.isLoaded(next)) {
+                best = Math.max(best, level.getSignal(next, side));
+            }
+        }
+        return best;
+    }
+
+    private static final Map<String, Fluid> FLUIDS = new HashMap<>();
+
+    private static Set<String> fluidTags(String fluidId) {
+        Fluid fluid = FLUIDS.computeIfAbsent(fluidId, id -> BuiltInRegistries.FLUID.stream()
+                .filter(f -> VersionBridge.get().getFluidId(f).equals(id)).findFirst().orElse(Fluids.EMPTY));
+        return VersionBridge.get().getFluidTags(fluid);
+    }
+
     private static boolean isRedstoneAllowed(ServerLevel level, BlockPos pos, TetherNode node,
-                                             TetherWorldSavedData data, Map<String, Boolean> risingEdges) {
+                                             TetherWorldSavedData data) {
         if (node.redstoneCondition() == RedstoneCondition.ALWAYS) {
             return true;
         }
-        int localSig = level.getBestNeighborSignal(pos);
+        int localSig = neighborSignal(level, pos);
         String key = node.networkId() + ":" + node.redstoneChannel();
         int netSig = data.redstoneSignals().getOrDefault(key, 0);
-        boolean rising = risingEdges.getOrDefault(node.posKey(), false);
+        boolean rising = data.pendingPulses().contains(node.posKey());
         return TetherLogic.shouldOperateRedstone(node.redstoneCondition(), localSig, netSig, rising);
     }
 

@@ -96,7 +96,7 @@ public final class ForgeVersionInit {
             if (e.getEntity() instanceof ServerPlayer sp) TetherServerHandlers.onPlayerJoin(sp);
         });
         BlockEvent.BreakEvent.BUS.addListener(e -> {
-            if (e.getLevel() instanceof ServerLevel sl) {
+            if (!e.getResult().isDenied() && e.getLevel() instanceof ServerLevel sl) {
                 TetherServerHandlers.onBlockBroken(sl, e.getPos());
             }
         });

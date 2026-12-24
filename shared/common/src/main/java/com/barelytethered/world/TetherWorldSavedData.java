@@ -23,6 +23,7 @@ public final class TetherWorldSavedData {
     private final Map<String, Integer> redstoneSignals = new HashMap<>();
     private final Map<String, Boolean> prevLocalSignals = new HashMap<>();
     private final Set<String> forcedChunkKeys = new HashSet<>();
+    private final Set<String> pendingPulses = new HashSet<>();
     private Runnable dirtyCallback = () -> {};
 
     public void setDirtyCallback(Runnable dirtyCallback) {
@@ -53,6 +54,11 @@ public final class TetherWorldSavedData {
         return forcedChunkKeys;
     }
 
+    /** Tethers in Pulse mode that saw a new signal and have not run for it yet. */
+    public Set<String> pendingPulses() {
+        return pendingPulses;
+    }
+
     public static String posKey(String dimension, BlockPos pos) {
         return dimension + "|" + pos.getX() + "," + pos.getY() + "," + pos.getZ();
     }
@@ -70,6 +76,7 @@ public final class TetherWorldSavedData {
         TetherNode removed = nodes.remove(posKey(dimension, pos));
         if (removed != null) {
             prevLocalSignals.remove(removed.posKey());
+            pendingPulses.remove(removed.posKey());
             markDirty();
         }
         return removed;
@@ -103,6 +110,16 @@ public final class TetherWorldSavedData {
                 new ArrayList<>(nodes.values()),
                 new HashMap<>(redstoneSignals)
         );
+    }
+
+    /** The JSON in pieces: Minecraft cannot save one text of more than 65,535 bytes and would save nothing at all. */
+    public List<String> serializeParts() {
+        String json = serializeJson();
+        List<String> parts = new ArrayList<>();
+        for (int i = 0; i < json.length(); i += 16_000) {
+            parts.add(json.substring(i, Math.min(json.length(), i + 16_000)));
+        }
+        return parts;
     }
 
     public String serializeJson() {
@@ -173,12 +190,17 @@ public final class TetherWorldSavedData {
             nodeArr.add(o);
         }
         root.add("nodes", nodeArr);
+
+        JsonArray forced = new JsonArray();
+        forcedChunkKeys.forEach(forced::add);
+        root.add("forcedChunks", forced);
         return GSON.toJson(root);
     }
 
     public void deserializeJson(String json) {
         networks.clear();
         nodes.clear();
+        forcedChunkKeys.clear();
         if (json == null || json.isBlank()) {
             return;
         }
@@ -201,6 +223,11 @@ public final class TetherWorldSavedData {
                         }
                     }
                     networks.put(net.id(), net);
+                }
+            }
+            if (root.has("forcedChunks")) {
+                for (JsonElement el : root.getAsJsonArray("forcedChunks")) {
+                    forcedChunkKeys.add(el.getAsString());
                 }
             }
             if (root.has("nodes")) {

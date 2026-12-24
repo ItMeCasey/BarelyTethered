@@ -125,7 +125,10 @@ public class VersionBridgeImpl implements VersionBridge {
     private static final SavedDataType<TetherSavedDataV26> SAVED_DATA_TYPE = new SavedDataType<>(
             Identifier.fromNamespaceAndPath(BarelyTetheredMod.MOD_ID, "data"),
             TetherSavedDataV26::new,
-            Codec.STRING.fieldOf("json").codec().xmap(TetherSavedDataV26::fromJson, TetherSavedDataV26::toJson),
+            com.mojang.serialization.codecs.RecordCodecBuilder.create(i -> i.group(
+                    Codec.STRING.optionalFieldOf("json", "").forGetter(d -> ""),
+                    Codec.STRING.listOf().optionalFieldOf("json_parts", java.util.List.of()).forGetter(TetherSavedDataV26::toParts)
+            ).apply(i, (old, parts) -> TetherSavedDataV26.fromJson(parts.isEmpty() ? old : String.join("", parts)))),
             null
     );
 
@@ -145,8 +148,8 @@ public class VersionBridgeImpl implements VersionBridge {
             return inner;
         }
 
-        String toJson() {
-            return inner.serializeJson();
+        java.util.List<String> toParts() {
+            return inner.serializeParts();
         }
 
         static TetherSavedDataV26 fromJson(String json) {

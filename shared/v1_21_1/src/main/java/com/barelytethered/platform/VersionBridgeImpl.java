@@ -143,7 +143,14 @@ public class VersionBridgeImpl implements VersionBridge {
 
         static TetherSavedData121 load(CompoundTag tag, HolderLookup.Provider registries) {
             TetherSavedData121 data = new TetherSavedData121();
-            if (tag.contains("json")) {
+            var parts = tag.getList("json_parts", net.minecraft.nbt.Tag.TAG_STRING);
+            if (!parts.isEmpty()) {
+                StringBuilder json = new StringBuilder();
+                for (int i = 0; i < parts.size(); i++) {
+                    json.append(parts.getString(i));
+                }
+                data.inner.deserializeJson(json.toString());
+            } else if (tag.contains("json")) {
                 data.inner.deserializeJson(tag.getString("json"));
             }
             return data;
@@ -151,7 +158,9 @@ public class VersionBridgeImpl implements VersionBridge {
 
         @Override
         public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
-            tag.putString("json", inner.serializeJson());
+            var parts = new net.minecraft.nbt.ListTag();
+            inner.serializeParts().forEach(part -> parts.add(net.minecraft.nbt.StringTag.valueOf(part)));
+            tag.put("json_parts", parts);
             return tag;
         }
     }
