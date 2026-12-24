@@ -43,15 +43,21 @@ public final class TetherServerHandlers {
 
     /** Removes the tethers whose block is gone without a player breaking it: explosions, commands, other machines. */
     static void removeOrphans(MinecraftServer server, TetherWorldSavedData data) {
+        boolean removed = false;
         for (TetherNode node : java.util.List.copyOf(data.nodes().values())) {
             ServerLevel level = VersionBridge.get().getServerLevel(server, node.dimension());
             BlockPos pos = new BlockPos(node.x(), node.y(), node.z());
             if (level != null && level.isLoaded(pos)) {
                 var state = level.getBlockState(pos);
                 if (state.isAir() || state.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock) {
-                    onBlockBroken(level, pos);
+                    data.removeNode(node.dimension(), pos);
+                    dropUpgrades(level, pos, node);
+                    removed = true;
                 }
             }
+        }
+        if (removed) {
+            PlatformBridge.get().broadcastSyncToAll(server, data.toSyncPayload());
         }
     }
 
@@ -152,6 +158,9 @@ public final class TetherServerHandlers {
         }
 
         ServerLevel level = VersionBridge.get().getServerLevel(server, payload.dimension());
+        if (player.level() != level || player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(payload.pos())) > 64.0) {
+            return;
+        }
         if (payload.removeTether()) {
             data.removeNode(payload.dimension(), payload.pos());
             if (level != null) {

@@ -51,7 +51,6 @@ public final class TetherTransferEngine {
         if (tickCounter % 2 == 0) {
             evaluateRedstoneChannels(server, data);
         }
-        Set<String> usedPulses = new HashSet<>();
 
         // 3. Group nodes by network
         Map<String, List<TetherNode>> byNetwork = new HashMap<>();
@@ -112,9 +111,11 @@ public final class TetherTransferEngine {
                         continue;
                     }
 
-                    // kept until a transfer runs, which happens less often than the signal is read
-                    usedPulses.add(src.posKey());
-                    usedPulses.add(dst.posKey());
+                    // a pulse counts for one longest interval, so that every pair gets its turn, but only one
+                    if ((src.redstoneCondition() == RedstoneCondition.PULSE || dst.redstoneCondition() == RedstoneCondition.PULSE)
+                            && !data.pulsedPairs().add(src.posKey() + ">" + dst.posKey())) {
+                        continue;
+                    }
 
                     if (wantItems && dst.itemMode().canImport()) {
                         int remaining = TetherLogic.effectiveItemRate(src, dst, BarelyTetheredMod.CONFIG);
@@ -180,7 +181,6 @@ public final class TetherTransferEngine {
                 }
             }
         }
-        data.pendingPulses().removeAll(usedPulses);
     }
 
     private static Set<String> computeDesiredForcedChunks(TetherWorldSavedData data) {
@@ -247,6 +247,10 @@ public final class TetherTransferEngine {
 
     private static void evaluateRedstoneChannels(MinecraftServer server, TetherWorldSavedData data) {
         Map<String, Integer> nextSignals = new HashMap<>();
+        data.pendingPulses().values().removeIf(until -> until < tickCounter);
+        if (data.pendingPulses().isEmpty()) {
+            data.pulsedPairs().clear();
+        }
         for (TetherNode node : data.nodes().values()) {
             if (!node.isActive()) {
                 continue;
@@ -261,10 +265,12 @@ public final class TetherTransferEngine {
             }
             int localSig = neighborSignal(level, pos);
             boolean highNow = localSig > 0;
-            boolean wasHigh = data.prevLocalSignals().getOrDefault(node.posKey(), false);
-            data.prevLocalSignals().put(node.posKey(), highNow);
+            Boolean before = data.prevLocalSignals().put(node.posKey(), highNow);
+            boolean wasHigh = before == null || before; // the first look after a start is not a pulse
             if (highNow && !wasHigh && node.redstoneCondition() == RedstoneCondition.PULSE) {
-                data.pendingPulses().add(node.posKey());
+                int longest = Math.max(BarelyTetheredMod.CONFIG.transferIntervalTicks(), BarelyTetheredMod.CONFIG.speedUpgradeIntervalTicks());
+                data.pendingPulses().put(node.posKey(), tickCounter + longest - 1);
+                data.pulsedPairs().removeIf(pair -> pair.startsWith(node.posKey() + ">") || pair.endsWith(">" + node.posKey()));
             }
 
             if (node.redstoneMode().canImport() && !node.networkId().isEmpty()) {
@@ -276,13 +282,15 @@ public final class TetherTransferEngine {
         data.redstoneSignals().putAll(nextSignals);
     }
 
-    /** Like getBestNeighborSignal, without loading the chunk next door. */
+    /** Like getBestNeighborSignal, without loading the chunk next door: a solid block asks its own neighbors too. */
     private static int neighborSignal(ServerLevel level, BlockPos pos) {
         int best = 0;
         for (Direction side : Direction.values()) {
             BlockPos next = pos.relative(side);
             if (best < 15 && level.isLoaded(next)) {
-                best = Math.max(best, level.getSignal(next, side));
+                boolean whole = true;
+                for (Direction around : Direction.values()) whole &= level.isLoaded(next.relative(around));
+                best = Math.max(best, whole ? level.getSignal(next, side) : level.getBlockState(next).getSignal(level, next, side));
             }
         }
         return best;
@@ -304,7 +312,7 @@ public final class TetherTransferEngine {
         int localSig = neighborSignal(level, pos);
         String key = node.networkId() + ":" + node.redstoneChannel();
         int netSig = data.redstoneSignals().getOrDefault(key, 0);
-        boolean rising = data.pendingPulses().contains(node.posKey());
+        boolean rising = data.pendingPulses().getOrDefault(node.posKey(), 0L) >= tickCounter;
         return TetherLogic.shouldOperateRedstone(node.redstoneCondition(), localSig, netSig, rising);
     }
 

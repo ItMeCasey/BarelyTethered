@@ -134,11 +134,17 @@ public class VersionBridgeImpl implements VersionBridge {
 
     @Override
     public TetherWorldSavedData getOrCreateSavedData(MinecraftServer server) {
-        return server.overworld().getDataStorage().computeIfAbsent(SAVED_DATA_TYPE).inner();
+        TetherSavedDataV26 saved = server.overworld().getDataStorage().computeIfAbsent(SAVED_DATA_TYPE);
+        if (saved.fresh) {
+            saved.fresh = false;
+            saved.takeFrom1211(server);
+        }
+        return saved.inner();
     }
 
     private static final class TetherSavedDataV26 extends SavedData {
         private final TetherWorldSavedData inner = new TetherWorldSavedData();
+        private boolean fresh = true;
 
         TetherSavedDataV26() {
             inner.setDirtyCallback(this::setDirty);
@@ -155,7 +161,25 @@ public class VersionBridgeImpl implements VersionBridge {
         static TetherSavedDataV26 fromJson(String json) {
             TetherSavedDataV26 data = new TetherSavedDataV26();
             data.inner.deserializeJson(json);
+            data.fresh = false;
             return data;
+        }
+
+        /** Minecraft 26.1 looks for saved data in another place and leaves the files of mods behind when it upgrades a world. */
+        void takeFrom1211(MinecraftServer server) {
+            java.nio.file.Path file = server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("data/barelytethered_data.dat");
+            if (!java.nio.file.Files.exists(file)) {
+                return;
+            }
+            try {
+                var tag = net.minecraft.nbt.NbtIo.readCompressed(file, net.minecraft.nbt.NbtAccounter.unlimitedHeap()).getCompoundOrEmpty("data");
+                StringBuilder json = new StringBuilder(tag.getStringOr("json", ""));
+                tag.getListOrEmpty("json_parts").forEach(part -> json.append(part.asString().orElse("")));
+                inner.deserializeJson(json.toString());
+                setDirty();
+            } catch (java.io.IOException e) {
+                throw new java.io.UncheckedIOException("Could not read the tethers in " + file.getFileName(), e);
+            }
         }
     }
 }

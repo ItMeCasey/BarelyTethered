@@ -77,7 +77,7 @@ public final class NeoForgeVersionInit {
                 if (!refused.isEmpty()) {
                     // it took less than it said it would: put the rest back
                     ItemStack left = ItemHandlerHelper.insertItemStacked(src, refused, false);
-                    if (!left.isEmpty()) net.minecraft.world.level.block.Block.popResource(srcLevel, srcPos, left);
+                    if (!left.isEmpty()) net.minecraft.world.Containers.dropItemStack(srcLevel, srcPos.getX(), srcPos.getY() + 1, srcPos.getZ(), left);
                     break;
                 }
             }

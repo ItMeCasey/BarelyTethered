@@ -23,7 +23,8 @@ public final class TetherWorldSavedData {
     private final Map<String, Integer> redstoneSignals = new HashMap<>();
     private final Map<String, Boolean> prevLocalSignals = new HashMap<>();
     private final Set<String> forcedChunkKeys = new HashSet<>();
-    private final Set<String> pendingPulses = new HashSet<>();
+    private final Map<String, Long> pendingPulses = new HashMap<>();
+    private final Set<String> pulsedPairs = new HashSet<>();
     private Runnable dirtyCallback = () -> {};
 
     public void setDirtyCallback(Runnable dirtyCallback) {
@@ -54,9 +55,14 @@ public final class TetherWorldSavedData {
         return forcedChunkKeys;
     }
 
-    /** Tethers in Pulse mode that saw a new signal and have not run for it yet. */
-    public Set<String> pendingPulses() {
+    /** Tethers in Pulse mode that saw a new signal, and the last tick it counts for. */
+    public Map<String, Long> pendingPulses() {
         return pendingPulses;
+    }
+
+    /** The pairs that have run for a pulse that still counts. */
+    public Set<String> pulsedPairs() {
+        return pulsedPairs;
     }
 
     public static String posKey(String dimension, BlockPos pos) {
@@ -232,6 +238,7 @@ public final class TetherWorldSavedData {
             }
             if (root.has("nodes")) {
                 for (JsonElement el : root.getAsJsonArray("nodes")) {
+                    try {
                     JsonObject o = el.getAsJsonObject();
                     TetherNode node = new TetherNode(
                             o.get("dimension").getAsString(),
@@ -284,6 +291,9 @@ public final class TetherWorldSavedData {
                         ));
                     }
                     nodes.put(node.posKey(), node);
+                    } catch (RuntimeException ex) {
+                        BarelyTetheredMod.LOGGER.error("Skipped a tether that could not be read", ex);
+                    }
                 }
             }
         } catch (Exception ex) {
