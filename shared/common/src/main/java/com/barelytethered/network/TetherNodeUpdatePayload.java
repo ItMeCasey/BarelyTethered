@@ -85,7 +85,7 @@ public record TetherNodeUpdatePayload(
         boolean wl = buf.readBoolean();
         boolean nbt = buf.readBoolean();
         int fCount = buf.readVarInt();
-        List<String> entries = new ArrayList<>(fCount);
+        List<String> entries = new ArrayList<>();
         for (int i = 0; i < fCount; i++) {
             entries.add(buf.readUtf());
         }

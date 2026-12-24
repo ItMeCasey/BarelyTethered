@@ -106,14 +106,17 @@ public final class ForgeVersionInit {
                         e.getEntity(), e.getLevel(), e.getPos(), e.getItemStack());
                 if (res != InteractionResult.PASS) {
                     e.setCancellationResult(res);
+                    return true;
                 }
             } else if (e.getEntity() instanceof ServerPlayer sp && e.getLevel() instanceof ServerLevel sl) {
                 InteractionResult res = TetherServerHandlers.onRightClickBlock(
                         sp, sl, e.getPos(), e.getHand(), e.getItemStack());
                 if (res != InteractionResult.PASS) {
                     e.setCancellationResult(res);
+                    return true;
                 }
             }
+            return false;
         });
     }
 
