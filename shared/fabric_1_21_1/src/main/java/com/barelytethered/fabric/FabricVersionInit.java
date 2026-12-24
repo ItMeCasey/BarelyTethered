@@ -2,9 +2,7 @@ package com.barelytethered.fabric;
 
 import com.barelytethered.BarelyTetheredMod;
 import com.barelytethered.client.ClientTetherCache;
-import com.barelytethered.client.NetworkManagerScreen;
 import com.barelytethered.client.TetherFrameRenderer121;
-import com.barelytethered.client.TetherSettingsScreen;
 import com.barelytethered.network.TetherPayloads;
 import com.barelytethered.platform.VersionBridge;
 import com.barelytethered.platform.VersionBridgeImpl;
@@ -15,7 +13,6 @@ import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -76,10 +73,10 @@ public final class FabricVersionInit {
     }
 
     public static void openTetherSettingsScreen(BlockPos pos, String dimensionId) {
-        Minecraft.getInstance().setScreen(new TetherSettingsScreen(pos, dimensionId));
+        FabricClientScreens.openTetherSettings(pos, dimensionId);
     }
 
     public static void openNetworkManagerScreen(ItemStack cardStack) {
-        Minecraft.getInstance().setScreen(new NetworkManagerScreen(cardStack));
+        FabricClientScreens.openNetworkManager(cardStack);
     }
 }
