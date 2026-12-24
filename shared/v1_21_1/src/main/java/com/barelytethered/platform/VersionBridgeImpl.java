@@ -113,7 +113,7 @@ public class VersionBridgeImpl implements VersionBridge {
 
     @Override
     public Set<String> getFluidTags(Fluid fluid) {
-        return fluid.builtInRegistryHolder().tags().map(t -> t.location().toString()).collect(Collectors.toSet());
+        return BuiltInRegistries.FLUID.wrapAsHolder(fluid).tags().map(t -> t.location().toString()).collect(Collectors.toSet());
     }
 
     @Override

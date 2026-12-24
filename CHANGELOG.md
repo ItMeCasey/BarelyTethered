@@ -3,6 +3,7 @@
 ## 2026.12.5
 
 - Fixed: on NeoForge 1.21.1, a dedicated server crashed while loading the mod.
+- Replaced a deprecated Minecraft call for reading fluid tags.
 
 ## 2026.12.4
 
