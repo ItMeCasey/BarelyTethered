@@ -60,8 +60,9 @@ public record TetherNodeUpdatePayload(
         buf.writeUtf(removeUpgradeId == null ? "" : removeUpgradeId);
     }
 
-    /** The settings screen has eight filter slots; a client that sends more is not ours. */
-    private static final int MAX_FILTER_ENTRIES = 8;
+    /** More than the 160 characters of the settings screen's filter box can hold, so only a modified client reaches these. */
+    private static final int MAX_FILTER_ENTRIES = 160;
+    private static final int MAX_FILTER_LENGTH = 256;
 
     public static TetherNodeUpdatePayload read(FriendlyByteBuf buf) {
         String dim = buf.readUtf();
@@ -91,7 +92,7 @@ public record TetherNodeUpdatePayload(
         List<String> entries = new ArrayList<>();
         for (int i = 0; i < fCount; i++) {
             String entry = buf.readUtf();
-            if (entries.size() < MAX_FILTER_ENTRIES) entries.add(entry);
+            if (entries.size() < MAX_FILTER_ENTRIES && entry.length() <= MAX_FILTER_LENGTH) entries.add(entry);
         }
         String removeUpgrade = buf.readUtf();
         return new TetherNodeUpdatePayload(
