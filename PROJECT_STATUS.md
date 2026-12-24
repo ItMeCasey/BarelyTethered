@@ -1,7 +1,7 @@
 # Project Status
 <!-- status-format: 1 -->
-Updated: 2026-12-23
-Summary: 2026.12.5 fixes the NeoForge and Fabric 1.21.1 server crash, lost items and tethers, and Pulse mode; it is in its final checks. All older files are archived on CurseForge.
+Updated: 2026-12-24
+Summary: 2026.12.5 fixes the NeoForge and Fabric 1.21.1 server crash, lost items and tethers, and Pulse mode; every build passed its server and client checks. All older files are archived on CurseForge.
 Spend: none
 
 ## Released
@@ -19,8 +19,8 @@ Spend: none
 - [x] Release Forge 1.21.1 2026.12.4 (CurseForge Release, GitHub Latest) (w:1)
 
 ## 2026.12.5 fixes
-- [~] Dedicated server crash fixed; every changed build starts the development server (w:3)
-- [~] No items lost at a full destination, tethers kept in large worlds, and when a 1.21.1 world moves to 26.x; checked on real servers (w:4)
+- [x] Dedicated server crash fixed; every build starts a server and a client, and a 26.3 client joins on each loader (w:3)
+- [x] No items lost at a full destination, tethers kept in large worlds, and when a 1.21.1 world moves to 26.x; checked on real servers (w:4)
 - [~] Pulse mode, filters, chunk loading and packet checks; compiled and reviewed, not played (w:3)
 - [x] Broken older files archived on CurseForge (w:1)
 - [ ] Release 2026.12.5, approved by Casey once the checks are clean (w:2)
