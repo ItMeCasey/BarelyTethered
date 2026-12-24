@@ -67,28 +67,20 @@ public final class ForgeVersionInit {
     public static void initNetworking() {
         channel = ChannelBuilder.named(Identifier.fromNamespaceAndPath(BarelyTetheredMod.MOD_ID, "main"))
                 .networkProtocolVersion(1)
-                .simpleChannel();
-        channel.messageBuilder(TetherPayloads.SyncPacket.class, 0)
-                .encoder((p, buf) -> p.data().write(buf))
-                .decoder(buf -> new TetherPayloads.SyncPacket(com.barelytethered.network.TetherSyncPayload.read(buf)))
-                .consumerMainThread((p, ctx) -> ClientTetherCache.applySync(p.data()))
-                .add();
-        channel.messageBuilder(TetherPayloads.NodeUpdatePacket.class, 1)
-                .encoder((p, buf) -> p.data().write(buf))
-                .decoder(buf -> new TetherPayloads.NodeUpdatePacket(com.barelytethered.network.TetherNodeUpdatePayload.read(buf)))
-                .consumerMainThread((p, ctx) -> {
+                .simpleChannel()
+                .play()
+                .clientbound()
+                .addMain(TetherPayloads.SyncPacket.class, TetherPayloads.SyncPacket.STREAM_CODEC, (p, ctx) -> ClientTetherCache.applySync(p.data()))
+                .serverbound()
+                .addMain(TetherPayloads.NodeUpdatePacket.class, TetherPayloads.NodeUpdatePacket.STREAM_CODEC, (p, ctx) -> {
                     ServerPlayer sp = ctx.getSender();
                     if (sp != null) TetherServerHandlers.handleNodeUpdate(sp, p.data());
                 })
-                .add();
-        channel.messageBuilder(TetherPayloads.NetworkActionPacket.class, 2)
-                .encoder((p, buf) -> p.data().write(buf))
-                .decoder(buf -> new TetherPayloads.NetworkActionPacket(com.barelytethered.network.NetworkActionPayload.read(buf)))
-                .consumerMainThread((p, ctx) -> {
+                .addMain(TetherPayloads.NetworkActionPacket.class, TetherPayloads.NetworkActionPacket.STREAM_CODEC, (p, ctx) -> {
                     ServerPlayer sp = ctx.getSender();
                     if (sp != null) TetherServerHandlers.handleNetworkAction(sp, p.data());
                 })
-                .add();
+                .build();
     }
 
     public static void initEvents(FMLJavaModLoadingContext context) {
