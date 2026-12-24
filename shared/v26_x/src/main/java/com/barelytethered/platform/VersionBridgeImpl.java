@@ -136,8 +136,8 @@ public class VersionBridgeImpl implements VersionBridge {
     public TetherWorldSavedData getOrCreateSavedData(MinecraftServer server) {
         TetherSavedDataV26 saved = server.overworld().getDataStorage().computeIfAbsent(SAVED_DATA_TYPE);
         if (saved.fresh) {
-            saved.fresh = false;
             saved.takeFrom1211(server);
+            saved.fresh = false;
         }
         return saved.inner();
     }
@@ -167,18 +167,24 @@ public class VersionBridgeImpl implements VersionBridge {
 
         /** Minecraft 26.1 looks for saved data in another place and leaves the files of mods behind when it upgrades a world. */
         void takeFrom1211(MinecraftServer server) {
-            java.nio.file.Path file = server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("data/barelytethered_data.dat");
-            if (!java.nio.file.Files.exists(file)) {
+            java.nio.file.Path world = server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT);
+            java.nio.file.Path file = world.resolve("data/barelytethered_data.dat");
+            // a file of this version that exists but could not be read must not bring back the older tethers
+            java.nio.file.Path current = world.resolve("dimensions/minecraft/overworld/data/" + BarelyTetheredMod.MOD_ID + "/data.dat");
+            if (!java.nio.file.Files.exists(file) || java.nio.file.Files.exists(current)) {
                 return;
             }
             try {
                 var tag = net.minecraft.nbt.NbtIo.readCompressed(file, net.minecraft.nbt.NbtAccounter.unlimitedHeap()).getCompoundOrEmpty("data");
                 StringBuilder json = new StringBuilder(tag.getStringOr("json", ""));
                 tag.getListOrEmpty("json_parts").forEach(part -> json.append(part.asString().orElse("")));
-                inner.deserializeJson(json.toString());
+                if (!inner.deserializeJson(json.toString())) {
+                    throw new java.io.IOException("The tethers are not valid JSON");
+                }
                 setDirty();
-            } catch (java.io.IOException e) {
-                throw new java.io.UncheckedIOException("Could not read the tethers in " + file.getFileName(), e);
+            } catch (java.io.IOException | RuntimeException e) {
+                setDirty(false); // saving without the tethers would hide the old file for good
+                throw new IllegalStateException("Could not read the tethers in " + file, e);
             }
         }
     }

@@ -9,8 +9,8 @@
 - Fixed: Pulse mode missed most redstone pulses.
 - Fixed: filter entries with a # tag did not work for fluids.
 - Fixed: chunks could stay loaded after their Chunk Loader tether was gone.
-- Fixed: on Forge, and on NeoForge 1.21.1, items, fluid or energy were lost when a block took less than it had offered to; the rest now goes back to the source.
-- Fixed: moving a world from Minecraft 1.21.1 to 26.x left its networks and tethers behind.
+- Fixed: on Forge, and on NeoForge 1.21.1, items, fluid or energy were lost when a block took less than it had offered to; the rest now goes back to the source when it accepts it, and items it refuses drop above it.
+- Fixed: moving a world from Minecraft 1.21.1 to 26.x left its networks and tethers behind. Worlds already opened on 26.x with an older version of the mod are not changed.
 - Fixed: a modified client could change tethers from any distance.
 - Fixed: on NeoForge and Fabric 1.21.1, a dedicated server crashed while loading the mod.
 - Fixed: on Forge 26.1.2, 26.2, 26.3 and 26.4, opening Tether Settings on a chest also opened the chest over it.

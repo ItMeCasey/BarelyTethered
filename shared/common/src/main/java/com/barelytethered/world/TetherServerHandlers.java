@@ -158,7 +158,8 @@ public final class TetherServerHandlers {
         }
 
         ServerLevel level = VersionBridge.get().getServerLevel(server, payload.dimension());
-        if (player.level() != level || player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(payload.pos())) > 64.0) {
+        double reach = player.blockInteractionRange() + 4.0;
+        if (player.level() != level || player.getEyePosition().distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(payload.pos())) > reach * reach) {
             return;
         }
         if (payload.removeTether()) {

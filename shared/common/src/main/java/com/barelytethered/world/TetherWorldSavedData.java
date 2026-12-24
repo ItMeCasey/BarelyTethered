@@ -203,17 +203,19 @@ public final class TetherWorldSavedData {
         return GSON.toJson(root);
     }
 
-    public void deserializeJson(String json) {
+    /** False when the text as a whole could not be read. */
+    public boolean deserializeJson(String json) {
         networks.clear();
         nodes.clear();
         forcedChunkKeys.clear();
         if (json == null || json.isBlank()) {
-            return;
+            return true;
         }
         try {
             JsonObject root = JsonParser.parseString(json).getAsJsonObject();
             if (root.has("networks")) {
                 for (JsonElement el : root.getAsJsonArray("networks")) {
+                    try {
                     JsonObject o = el.getAsJsonObject();
                     TetherNetwork net = new TetherNetwork(
                             o.get("id").getAsString(),
@@ -229,6 +231,9 @@ public final class TetherWorldSavedData {
                         }
                     }
                     networks.put(net.id(), net);
+                    } catch (RuntimeException ex) {
+                        BarelyTetheredMod.LOGGER.error("Skipped a network that could not be read: {}", el, ex);
+                    }
                 }
             }
             if (root.has("forcedChunks")) {
@@ -292,12 +297,14 @@ public final class TetherWorldSavedData {
                     }
                     nodes.put(node.posKey(), node);
                     } catch (RuntimeException ex) {
-                        BarelyTetheredMod.LOGGER.error("Skipped a tether that could not be read", ex);
+                        BarelyTetheredMod.LOGGER.error("Skipped a tether that could not be read: {}", el, ex);
                     }
                 }
             }
+            return true;
         } catch (Exception ex) {
             BarelyTetheredMod.LOGGER.error("Failed to parse TetherWorldSavedData JSON", ex);
+            return false;
         }
     }
 }
